@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Life Planner — Complete UI/UX Wireframe</title>
+<style>
+:root{--ink:#182230;--muted:#667085;--line:#e5e9ef;--bg:#f5f7fa;--surface:#fff;--brand:#3157d5;--brand-soft:#eef2ff;--green:#16845b;--amber:#a15c00;--red:#c0392b;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:auto;min-height:100vh;display:grid;grid-template-columns:250px 1fr}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto}.brand{font-weight:800;font-size:19px;letter-spacing:-.5px;margin:0 8px 4px}.tagline{color:var(--muted);font-size:12px;margin:0 8px 26px}.nav-label{font-size:11px;color:#98a2b3;font-weight:700;letter-spacing:1px;margin:22px 10px 8px}.nav button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:10px;color:#475467;margin:2px 0;display:flex;gap:11px;align-items:center}.nav button:hover,.nav button.active{background:var(--brand-soft);color:var(--brand);font-weight:700}.nav .ico{width:20px;text-align:center}
+.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;z-index:5}.topbar small{color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}.content{padding:30px;max-width:1180px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700}.page-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:24px}.page-head h1{font-size:28px;letter-spacing:-.8px;margin:3px 0 5px}.sub{color:var(--muted);margin:0}.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 15px;color:var(--ink);font-weight:650}.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}.btn.small{padding:7px 10px;font-size:13px}.grid{display:grid;gap:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}.two{grid-template-columns:1.25fr .75fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}.card h2,.card h3{margin:0 0 14px;letter-spacing:-.3px}.card h2{font-size:17px}.card h3{font-size:15px}.stat-num{font-size:27px;font-weight:800;letter-spacing:-1px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.stack{display:grid;gap:12px}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;background:#f1f3f6;color:#475467}.pill.blue{background:#eef2ff;color:#344cc0}.pill.green{background:#e9f7f0;color:#16734e}.pill.amber{background:#fff4df;color:#925500}.pill.red{background:#fdecea;color:#b42318}.task{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #f0f2f5}.task:last-child{border-bottom:0}.task input{margin-top:5px;accent-color:var(--brand)}.task-title{font-weight:650}.task-meta{font-size:12px;color:var(--muted);margin-top:3px}.task-right{margin-left:auto;text-align:right;white-space:nowrap}.context-list{display:flex;gap:8px;flex-wrap:wrap}.context{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:13px}.context.selected{background:var(--brand-soft);border-color:#cbd5ff;color:var(--brand);font-weight:700}
+.field{display:grid;gap:6px;margin-bottom:14px}.field label{font-size:13px;font-weight:650}.field input,.field select,.field textarea,.search{width:100%;border:1px solid #d9dee7;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--brand);box-shadow:0 0 0 3px #3157d51a}.field textarea{min-height:84px;resize:vertical}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.full{grid-column:1/-1}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:9px;color:#475467;font-size:13px}.tab.active{background:var(--brand-soft);border-color:#cbd5ff;color:var(--brand);font-weight:700}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.dayname{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:8px 0}.day{min-height:82px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px;font-size:13px}.day.today{border:2px solid var(--brand);background:var(--brand-soft)}.day .dot{display:block;width:6px;height:6px;background:var(--brand);border-radius:50%;margin-top:7px}.checkline{display:flex;gap:9px;align-items:center;margin:9px 0}.checkline input{accent-color:var(--brand)}.notice{border-radius:12px;background:#f8f9fc;border:1px solid var(--line);padding:13px;color:#475467;font-size:13px}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed #cfd5df;border-radius:12px}.mobile-nav{display:none}.section-title{font-size:17px;margin:26px 0 12px}.feature-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.feature{padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}.feature b{display:block;margin-bottom:4px}.feature span{font-size:12px;color:var(--muted)}.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.flow-step{padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:650}.arrow{color:var(--muted)}
+.money-kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}.money-in{color:var(--green)}.money-out{color:var(--red)}.money-table{min-width:760px}.money-form{margin-top:16px}.account-chip{display:inline-flex;padding:6px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12px;margin:3px}.company-filter{max-width:260px}.money-action{white-space:nowrap}
+@media(max-width:900px){.money-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}.topbar{padding:0 18px}.content{padding:22px 16px 90px}.mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:10;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.mobile-nav button{border:0;background:transparent;color:var(--muted);font-size:11px;display:grid;gap:3px;justify-items:center}.mobile-nav button.active{color:var(--brand);font-weight:700}.mobile-nav span:first-child{font-size:19px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.three,.feature-grid{grid-template-columns:1fr 1fr}.page-head h1{font-size:24px}}
+@media(max-width:560px){.content{padding:18px 13px 90px}.topbar{height:60px}.topbar .top-sub{display:none}.page-head{align-items:center}.page-head h1{font-size:22px}.two,.three,.feature-grid,.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.card{padding:15px}.day{min-height:58px;padding:5px;font-size:11px}.day .tiny{display:none}.page-head .btn{font-size:12px;padding:8px}.top-actions .btn:not(.primary){display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">✦ Smart Life Planner</div><p class="tagline">One place for everything you're responsible for.</p>
+  <nav class="nav">
+    <div class="nav-label">OVERVIEW</div>
+    <button class="active" data-page="home"><span class="ico">⌂</span>My Day</button>
+    <button data-page="profiles"><span class="ico">◉</span>Life Profile</button>
+    <button data-page="calendar"><span class="ico">▦</span>Calendar</button>
+    <button data-page="add"><span class="ico">＋</span>Add Responsibility</button>
+    <div class="nav-label">MANAGE</div>
+    <button data-page="tasks"><span class="ico">☑</span>My Responsibilities</button>
+    <button data-page="bills"><span class="ico">₹</span>Bills & Renewals</button>
+    <button data-page="money"><span class="ico">⇄</span>Money In & Out</button>
+    <button data-page="dates"><span class="ico">♡</span>Important Dates</button>
+    <button data-page="lists"><span class="ico">☷</span>My Lists</button>
+    <div class="nav-label">INSIGHTS & ACCOUNT</div>
+    <button data-page="progress"><span class="ico">◷</span>My Progress</button>
+    <button data-page="notifications"><span class="ico">♧</span>Notifications</button>
+    <button data-page="family"><span class="ico">♧</span>Family Sharing <small class="muted">P2</small></button>
+    <button data-page="settings"><span class="ico">⚙</span>Profile & Settings</button>
+  </nav>
+</aside>
+<main class="main">
+<header class="topbar"><div><b id="topTitle">My Day</b><div class="top-sub"><small>Your life, organised.</small></div></div><div class="top-actions"><button class="btn" onclick="showPage('notifications')">♧ Notifications</button><button class="btn primary" onclick="showPage('add')">＋ Add new</button></div></header>
+<div class="content">
+<section class="page active" id="home">
+  <div class="page-head"><div><div class="eyebrow">Your planner</div><h1>Good morning!</h1><p class="sub">Let's organise what matters today.</p></div><button class="btn primary" onclick="showPage('add')">＋ Quick Add</button></div>
+  <div class="grid stats">
+    <div class="card"><div class="muted tiny">TO DO TODAY</div><div class="stat-num" id="todayCount">00</div><span class="tiny">Responsibilities due today</span></div>
+    <div class="card"><div class="muted tiny">COMPLETED</div><div class="stat-num" id="completedCount">00</div><span class="tiny">You have made progress</span></div>
+    <div class="card"><div class="muted tiny">OVERDUE</div><div class="stat-num" id="overdueCount" style="color:var(--red)">00</div><span class="tiny">Needs your attention</span></div>
+    <div class="card"><div class="muted tiny">BILLS DUE</div><div class="stat-num" id="billCount">00</div><span class="tiny">Upcoming payments</span></div>
+  </div>
+
+  <div class="card" style="margin-bottom:18px"><div class="row"><h2>Your life profile</h2><button class="btn small" onclick="showPage('profiles')">Change profile</button></div><div class="context-list"><button class="context selected" onclick="setProfile('All-in-One')">All-in-One</button><button class="context" onclick="setProfile('Student')">Student</button><button class="context" onclick="setProfile('Homemaker')">Homemaker</button><button class="context" onclick="setProfile('Working Professional')">Working Professional</button></div><p class="tiny" id="profileHint" style="margin:10px 0 0">Showing responsibilities across all selected life areas.</p></div>
+  <div class="card" style="margin-bottom:18px"><div class="row"><h2>Your contexts</h2><span class="tiny">Filter your day</span></div><div class="context-list"><button class="context selected">All contexts</button><button class="context">⌂ Home</button><button class="context">▤ Study</button><button class="context">▣ Work</button><button class="context">♡ Personal</button><button class="context">♧ Family</button></div></div>
+  <div class="grid two">
+    <div class="card"><div class="row"><h2>Must do today</h2><button class="btn small" onclick="showPage('tasks')">View all</button></div>
+      <div id="dashboardTasks" class="empty">No responsibilities yet. Add one to get started.</div>
+    </div>
+    <div class="stack">
+      <div class="card"><h2>Coming up</h2><div id="dashboardUpcoming" class="empty">Your upcoming items will appear here.</div></div>
+      <div class="card"><div class="row"><h2>Overdue attention</h2><span class="pill red"><span id="overdueLabel">0</span> items</span></div><p class="muted" id="overdueMessage">No overdue responsibilities.</p><button class="btn small" onclick="showPage('recovery')">Review overdue items</button></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px"><div class="row"><div><div class="eyebrow">Your financial planner</div><h2 style="margin:3px 0">Track money in and money out</h2></div><button class="btn small" onclick="showPage('money')">Open Money In & Out</button></div><p class="muted">Transactions you enter will appear in your financial register.</p></div>
+</section>
+
+
+<section class="page" id="profiles">
+  <div class="page-head"><div><div class="eyebrow">Personalise your planner</div><h1>Choose your life profile</h1><p class="sub">Select the experience that best matches your day-to-day responsibilities. You can change it anytime.</p></div></div>
+  <div class="grid two">
+    <div class="card">
+      <h2>Choose a primary profile</h2>
+      <p class="muted">Your profile changes suggested categories, dashboard shortcuts, starter templates and reminder defaults. It does not restrict what you can add.</p>
+      <div class="stack">
+        <button class="feature profile-choice" data-profile="Student" onclick="setProfile('Student');showPage('profiles')"><b>🎓 Student</b><span>Classes, timetable, assignments, exams, study plans, projects, fees and education-related dates.</span></button>
+        <button class="feature profile-choice" data-profile="Homemaker" onclick="setProfile('Homemaker');showPage('profiles')"><b>🏡 Homemaker</b><span>Household routines, grocery lists, utility bills, family schedules, school activities, appointments and home maintenance.</span></button>
+        <button class="feature profile-choice" data-profile="Working Professional" onclick="setProfile('Working Professional');showPage('profiles')"><b>💼 Working Professional</b><span>Meetings, work tasks, deadlines, follow-ups, professional development, personal bills, insurance and subscriptions.</span></button>
+        <button class="feature profile-choice" data-profile="All-in-One" onclick="setProfile('All-in-One');showPage('profiles')"><b>✦ All-in-One</b><span>For people balancing work, study, home, family and personal responsibilities together.</span></button>
+      </div>
+      <p class="tiny" id="selectedProfileText">Current profile: All-in-One</p>
+    </div>
+    <div class="card">
+      <h2>Profile-specific categories</h2>
+      <div id="profileCategoryPanel"><div class="feature"><b>All-in-One categories</b><span>Home · Study · Work · Personal · Family</span></div></div>
+      <h3 style="margin-top:20px">Starter templates</h3>
+      <div id="profileTemplatePanel" class="stack"><div class="notice">Daily responsibilities · Monthly bills · Important dates · Weekly review</div></div>
+    </div>
+  </div>
+  <div class="notice" style="margin-top:16px"><b>Important product decision:</b> User type and life context are different. A student may also manage family and personal responsibilities. A working professional may also manage home bills. The profile personalises the experience; contexts classify individual responsibilities. Users can switch profiles or use All-in-One as their circumstances change.</div>
+</section>
+
+<section class="page" id="add">
+  <div class="page-head"><div><div class="eyebrow">Capture it now, organise it later</div><h1>Add responsibility</h1><p class="sub">Start with a title. Add details when you need them.</p></div></div>
+  <div class="grid two"><div class="card">
+    <form id="responsibilityForm">
+      <div class="field"><label>What do you need to do? *</label><input id="rTitle" required placeholder="Enter a responsibility title"></div>
+      <div class="field"><label>Responsibility type</label><select id="rType"><option>Task</option><option>Bill</option><option>Renewal</option><option>Event</option><option>Important date</option><option>Routine</option><option>Follow-up</option><option>List item</option></select></div>
+      <div class="field"><label>Context</label><select id="rContext"><option>Personal</option><option>Home</option><option>Study</option><option>Work</option><option>Family</option></select></div>
+      <div class="form-grid"><div class="field"><label>Due date</label><input type="date" id="rDate"></div><div class="field"><label>Due time</label><input type="time" id="rTime"></div></div>
+      <div class="field"><label>Priority</label><select id="rPriority"><option>Medium</option><option>High</option><option>Low</option></select></div>
+      <div class="field"><label>Repeat</label><select id="rRepeat"><option>Never</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option><option>Custom</option></select></div>
+      <div class="field"><label>Reminder</label><select id="rReminder"><option>At due time</option><option>5 minutes before</option><option>15 minutes before</option><option>1 hour before</option><option>1 day before</option><option>2 days before</option><option>7 days before</option><option>Custom</option><option>No reminder</option></select></div>
+      <div class="field"><label>Description / notes</label><textarea placeholder="Add any useful details (optional)"></textarea></div>
+      <div class="field"><label>Attachment</label><input type="file"></div>
+      <button class="btn primary" type="submit">Save responsibility</button>
+      <p class="tiny">Your entries are saved in this browser on this device.</p>
+    </form></div>
+    <div class="stack"><div class="card"><h2>Quick capture</h2><p class="muted">Type what you have in mind. Smart suggestions can later identify dates, context and reminder needs.</p><div class="field"><label>Natural-language capture</label><textarea placeholder="Describe what you need to do and when."></textarea></div><button class="btn">Suggest details (planned P1)</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Capture options</h3><div class="checkline">＋ Text entry</div><div class="checkline">◉ Voice capture <span class="pill">P1</span></div><div class="checkline">↗ Share from other apps <span class="pill">Future</span></div></div><div class="notice"><b>Design rule:</b> A basic task can be saved with its title alone. Bills and renewals require their relevant due or expiry date before they can be saved.</div></div>
+  </div>
+</section>
+
+<section class="page" id="tasks">
+  <div class="page-head"><div><div class="eyebrow">All your commitments</div><h1>My Responsibilities</h1><p class="sub">Tasks, routines, events and follow-ups in one place.</p></div><button class="btn primary" onclick="showPage('add')">＋ Add</button></div>
+  <input class="search" placeholder="Search responsibilities...">
+  <div class="tabs"><button class="tab active">All</button><button class="tab">Pending</button><button class="tab">In Progress</button><button class="tab">Completed</button><button class="tab">Cancelled</button></div>
+  <div class="row" style="margin:16px 0"><div class="context-list"><select class="search" style="width:auto"><option>All contexts</option><option>Home</option><option>Study</option><option>Work</option><option>Personal</option><option>Family</option></select><select class="search" style="width:auto"><option>All types</option><option>Task</option><option>Bill</option><option>Renewal</option><option>Event</option></select></div><select class="search" style="width:auto"><option>Due date</option><option>Priority</option><option>Recently added</option></select></div>
+  <div class="card" id="responsibilityRows"><div class="empty">No responsibilities yet. Add one using the button above.</div></div>
+  <h2 class="section-title">Responsibility detail — required fields and actions</h2><div class="grid feature-grid"><div class="feature"><b>Core details</b><span>Title, description, type, context, owner</span></div><div class="feature"><b>Scheduling</b><span>Due date/time, recurrence, reminders</span></div><div class="feature"><b>Lifecycle</b><span>Status, completion, reopen, cancel</span></div><div class="feature"><b>History</b><span>Original due date, changes, activity log</span></div><div class="feature"><b>Attachments</b><span>Optional supporting files</span></div><div class="feature"><b>Actions</b><span>Complete, edit, reschedule, cancel, delete</span></div></div>
+</section>
+
+<section class="page" id="bills">
+  <div class="page-head"><div><div class="eyebrow">Never miss a payment or renewal</div><h1>Bills & Renewals</h1><p class="sub">Track due dates, payments and expiry dates.</p></div><button class="btn primary" data-scroll-to="billEntryForm">＋ Add bill</button></div>
+  <div class="grid stats"><div class="card"><div class="tiny">UPCOMING</div><div class="stat-num" id="upcomingBillsTotal">₹0</div></div><div class="card"><div class="tiny">OVERDUE</div><div class="stat-num" id="overdueBillsTotal" style="color:var(--red)">₹0</div></div><div class="card"><div class="tiny">PAID</div><div class="stat-num" id="paidBillsTotal">₹0</div></div><div class="card"><div class="tiny">RECURRING BILLS</div><div class="stat-num" id="renewalsSoonCount">0</div></div></div>
+  <div class="tabs"><button class="tab active">All</button><button class="tab">Upcoming</button><button class="tab">Due</button><button class="tab">Overdue</button><button class="tab">Paid</button></div>
+  <div class="card table-wrap"><table><thead><tr><th>Bill / Renewal</th><th>Category</th><th>Amount</th><th>Due / Expiry</th><th>Status</th></tr></thead><tbody id="billRows"><tr class="empty-row"><td colspan="5"><div class="empty">No bills yet. Enter your first bill below.</div></td></tr></tbody></table></div>
+  <h2 class="section-title" id="billEntryForm">Add a bill or renewal</h2>
+  <div class="card"><form id="billForm"><div class="form-grid">
+    <div class="field"><label>Name *</label><input id="billName" required placeholder="Enter bill or renewal name"></div>
+    <div class="field"><label>Category *</label><input id="billCategory" required placeholder="Enter a category"></div>
+    <div class="field"><label>Amount</label><input id="billAmount" type="number" min="0" step="0.01" placeholder="Enter amount"></div>
+    <div class="field"><label>Currency</label><select id="billCurrency"><option>INR — ₹</option><option>USD — $</option></select></div>
+    <div class="field"><label>Due date *</label><input id="billDate" type="date" required></div>
+    <div class="field"><label>Context</label><select id="billContext"><option>Personal</option><option>Home</option><option>Study</option><option>Work</option><option>Family</option></select></div>
+    <div class="field"><label>Frequency</label><select id="billFrequency"><option>One-time</option><option>Monthly</option><option>Quarterly</option><option>Half-yearly</option><option>Yearly</option><option>Custom</option></select></div>
+    <div class="field"><label>Payment status</label><select id="billStatus"><option>Upcoming</option><option>Due</option><option>Paid</option></select></div>
+    <div class="field full"><label>Notes</label><textarea id="billNotes" placeholder="Enter optional notes"></textarea></div>
+  </div><button class="btn primary" type="submit">Save bill / renewal</button></form></div>
+  <div class="notice" style="margin-top:14px"><b>Payment lifecycle:</b> Upcoming → Due → Overdue, or Paid. A recurring paid bill creates the next occurrence. Payment date is recorded separately from due date and expiry date. Payment status is user-confirmed in the MVP.</div>
+</section>
+
+<section class="page" id="money">
+  <div class="page-head">
+    <div><div class="eyebrow">Founder financial control centre</div><h1>Money In & Money Out</h1>
+      <p class="sub">Track expected client receipts, business expenses, shop rents and the bank account each transaction belongs to.</p></div>
+    <button class="btn primary" onclick="document.getElementById('moneyEntryForm').scrollIntoView({behavior:'smooth'})">＋ Add transaction</button>
+  </div>
+  <div class="notice"><b>Your financial planner.</b> Enter your own company, business, bank account and transaction details below. No sample transactions are included.</div>
+
+  <div class="grid money-kpis">
+    <div class="card"><div class="tiny muted">EXPECTED INBOUND</div><div class="stat-num money-in" id="expectedInbound">₹0</div><span class="tiny">Transactions you enter</span></div>
+    <div class="card"><div class="tiny muted">PLANNED OUTBOUND</div><div class="stat-num money-out" id="plannedOutbound">₹0</div><span class="tiny">Transactions you enter</span></div>
+    <div class="card"><div class="tiny muted">FOLLOW-UPS REQUIRED</div><div class="stat-num" id="followUpsCount">0</div><span class="tiny">Awaiting confirmation</span></div>
+    <div class="card"><div class="tiny muted">PAYMENTS DUE SOON</div><div class="stat-num" id="paymentsDueCount">0</div><span class="tiny">Your upcoming payments</span></div>
+  </div>
+
+  <h2 class="section-title">All inbound & outbound transactions</h2>
+  <div class="card">
+    <div class="row" style="flex-wrap:wrap"><div><h2 style="margin-bottom:3px">Transaction register</h2><span class="tiny">Expected is not the same as received or paid. Confirm each transaction manually in this MVP.</span></div>
+      <div class="tabs" style="margin:0"><button class="tab active" data-money-filter="All">All</button><button class="tab" data-money-filter="Inbound">Money In</button><button class="tab" data-money-filter="Outbound">Money Out</button></div>
+    </div>
+    <div class="table-wrap" style="margin-top:12px">
+      <table class="money-table"><thead><tr><th>Direction</th><th>Legal company</th><th>Business / brand</th><th>Party / purpose</th><th>Amount</th><th>Bank account</th><th>Expected / due</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="moneyRows"><tr class="empty-row"><td colspan="9"><div class="empty">No transactions yet. Enter your first transaction below.</div></td></tr></tbody></table>
+    </div>
+  </div>
+
+  <div class="card money-form" id="moneyEntryForm">
+    <h2>Add money in / money out</h2>
+    <p class="tiny">Enter your own company, business, payee, bank account and transaction details.</p>
+    <form id="moneyForm">
+      <div class="form-grid">
+        <div class="field"><label>Transaction direction *</label><select id="mDirection" required><option>Inbound</option><option>Outbound</option></select></div>
+        <div class="field"><label>Company *</label><input id="mCompany" placeholder="Enter company name" required></div><div class="field"><label>Business / brand *</label><input id="mBusiness" placeholder="Enter business name" required></div>
+        <div class="field"><label>Client / vendor / payee *</label><input id="mParty" placeholder="Enter client, vendor or payee" required></div>
+        <div class="field"><label>Purpose / invoice / reference</label><input id="mPurpose" placeholder="Enter purpose or reference"></div>
+        <div class="field"><label>Amount (₹) *</label><input id="mAmount" type="number" min="0.01" step="0.01" required></div>
+        <div class="field"><label>Bank account *</label><input id="mAccount" placeholder="Enter bank account name" required></div>
+        <div class="field"><label>Expected receipt / payment due date *</label><input id="mDate" type="date" required></div>
+        <div class="field"><label>Reminder schedule</label><select id="mReminder"><option>On due date</option><option>1 day before + due date</option><option>3 days before + due date</option><option>7, 3 and 1 days before + due date</option><option>Custom later</option></select></div>
+        <div class="field"><label>Recurrence</label><select id="mRecurrence"><option>One-time</option><option>Monthly</option><option>Quarterly</option><option>Yearly</option></select></div>
+        <div class="field"><label>Initial status</label><select id="mStatus"><option>Expected</option><option>Upcoming</option><option>Follow up</option><option>Payment initiated</option></select></div>
+        <div class="field full"><label>Notes</label><textarea id="mNotes" placeholder="Add invoice number, location, partial payment details or follow-up notes"></textarea></div>
+      </div>
+      <button class="btn primary" type="submit">Save transaction</button>
+    </form>
+  </div>
+
+  <div class="notice" style="margin-top:16px"><b>Scope boundary:</b> This module tracks financial responsibilities; it is not accounting software. No bank passwords, PINs, OTPs or full account credentials are stored. Bank balance sync, payment execution, reconciliation and tax/accounting features are later-phase integrations.</div>
+</section>
+
+<section class="page" id="calendar">
+  <div class="page-head"><div><div class="eyebrow">See your responsibilities in time</div><h1>Calendar</h1><p class="sub">Tasks, bills, renewals, events and important dates.</p></div><button class="btn primary" onclick="showPage('add')">＋ Add</button></div>
+  <div class="card"><div class="row"><h2>December 2026</h2><div><button class="btn small">‹</button> <button class="btn small">Today</button> <button class="btn small">›</button></div></div><div class="tabs"><button class="tab active">Month</button><button class="tab">Week</button><button class="tab">Day</button></div><div class="calendar">
+    <div class="dayname">SUN</div><div class="dayname">MON</div><div class="dayname">TUE</div><div class="dayname">WED</div><div class="dayname">THU</div><div class="dayname">FRI</div><div class="dayname">SAT</div>
+    <div class="day"><span class="muted">29</span></div><div class="day"><span class="muted">30</span></div><div class="day">1</div><div class="day">2</div><div class="day">3</div><div class="day">4</div><div class="day">5</div>
+    <div class="day">6</div><div class="day">7</div><div class="day">8</div><div class="day">9</div><div class="day">10</div><div class="day">11</div><div class="day">12</div>
+    <div class="day">13</div><div class="day">14</div><div class="day today">15</div><div class="day">16</div><div class="day">17</div><div class="day">18</div><div class="day">19</div>
+    <div class="day">20</div><div class="day">21</div><div class="day">22</div><div class="day">23</div><div class="day">24</div><div class="day">25</div><div class="day">26</div>
+    <div class="day">27</div><div class="day">28</div><div class="day">29</div><div class="day">30<span class="dot"></span></div><div class="day">31</div><div class="day"><span class="muted">1</span></div><div class="day"><span class="muted">2</span></div>
+  </div></div>
+  <div class="grid two" style="margin-top:16px"><div class="card"><h2>Your calendar items</h2><div id="calendarItems" class="empty">Nothing scheduled yet. Add a responsibility, bill or important date to see it here.</div></div><div class="card"><h2>Calendar filters</h2><div class="checkline"><input type="checkbox" checked> Tasks and routines</div><div class="checkline"><input type="checkbox" checked> Bills and renewals</div><div class="checkline"><input type="checkbox" checked> Events and meetings</div><div class="checkline"><input type="checkbox" checked> Important dates</div><div class="checkline"><input type="checkbox" checked> All contexts</div></div></div>
+</section>
+
+<section class="page" id="dates">
+  <div class="page-head"><div><div class="eyebrow">Remember what matters</div><h1>Important Dates</h1><p class="sub">Enter birthdays, anniversaries, exams and milestones you want to remember.</p></div><button class="btn primary" data-scroll-to="dateEntryForm">＋ Add date</button></div>
+  <div class="grid two"><div class="card"><h2>Your important dates</h2><div id="importantDateRows" class="empty">No important dates yet. Add one to get started.</div></div>
+  <div class="card" id="dateEntryForm"><h2>Add important date</h2><form id="dateForm"><div class="field"><label>Title *</label><input id="dateTitle" required placeholder="Enter a title"></div><div class="field"><label>Date *</label><input id="dateDate" type="date" required></div><div class="field"><label>Context</label><select id="dateContext"><option>Personal</option><option>Family</option><option>Study</option><option>Work</option><option>Home</option></select></div><div class="field"><label>Repeat</label><select id="dateRepeat"><option>Never</option><option>Yearly</option><option>Custom</option></select></div><div class="field"><label>Reminder</label><select id="dateReminder"><option>1 day before</option><option>7 days before</option><option>30 days before</option><option>Custom</option></select></div><button class="btn primary" type="submit">Save important date</button></form></div></div>
+</section>
+
+<section class="page" id="lists">
+  <div class="page-head"><div><div class="eyebrow">Keep related items together</div><h1>My Lists</h1><p class="sub">Create your own shopping, packing, study and custom checklists.</p></div></div>
+  <div class="card" style="margin-bottom:16px"><h2>Create a list</h2><form id="listForm"><div class="form-grid"><div class="field"><label>List name *</label><input id="listTitle" required placeholder="Enter a list name"></div><div class="field"><label>Context</label><select id="listContext"><option>Personal</option><option>Home</option><option>Study</option><option>Work</option><option>Family</option></select></div><div class="field full"><label>Items (one per line)</label><textarea id="listItems" placeholder="Enter your list items, one per line"></textarea></div></div><button class="btn primary" type="submit">Save list</button></form></div>
+  <div id="listRows" class="grid feature-grid"><div class="empty full">No lists yet. Create your first list above.</div></div>
+</section>
+
+<section class="page" id="progress">
+  <div class="page-head"><div><div class="eyebrow">Progress, not perfection</div><h1>My Progress</h1><p class="sub">Understand how your responsibilities are moving forward.</p></div></div>
+  <div class="grid stats"><div class="card"><div class="tiny">TOTAL CREATED</div><div class="stat-num" id="createdCount">00</div></div><div class="card"><div class="tiny">COMPLETED</div><div class="stat-num" id="progressCompletedCount">00</div></div><div class="card"><div class="tiny">PENDING</div><div class="stat-num" id="pendingCount">00</div></div><div class="card"><div class="tiny">OVERDUE</div><div class="stat-num" id="progressOverdueCount" style="color:var(--red)">00</div></div></div>
+  <div class="grid two"><div class="card"><h2>Weekly completion</h2><div id="weeklyCompletion" class="empty">Your completion history will appear here after you add responsibilities.</div></div>
+  <div class="card"><h2>Context-wise progress</h2><div id="contextProgress" class="empty">Your context progress will appear here as you complete responsibilities.</div></div></div>
+  <div class="card" style="margin-top:16px"><h2>Weekly Life Review</h2><p class="muted">A supportive check-in to help you plan the week ahead.</p><div class="form-grid"><div class="field"><label>What did you complete?</label><textarea placeholder="Reflect on your progress..."></textarea></div><div class="field"><label>What remains pending?</label><textarea placeholder="What still needs attention?"></textarea></div><div class="field"><label>What needs rescheduling?</label><textarea placeholder="Choose a new plan..."></textarea></div><div class="field"><label>What can be cancelled?</label><textarea placeholder="Remove what is no longer needed..."></textarea></div></div><button class="btn primary">Save weekly review</button><span class="pill">P1</span></div>
+</section>
+
+<section class="page" id="notifications">
+  <div class="page-head"><div><div class="eyebrow">Stay informed, not overwhelmed</div><h1>Notifications</h1><p class="sub">Reminders and updates across your responsibilities.</p></div><button class="btn">Mark all read</button></div>
+  <div class="tabs"><button class="tab active">All</button><button class="tab">Due today</button><button class="tab">Upcoming</button><button class="tab">Overdue</button><button class="tab">System</button></div>
+  <div id="notificationRows" class="card"><div class="empty">No notifications yet. Reminders will appear here when you add dated responsibilities.</div></div>
+  <div class="card" style="margin-top:16px"><h2>Reminder preferences</h2><div class="form-grid"><div class="field"><label>Default task reminder</label><select><option>At due time</option><option>15 minutes before</option><option>1 hour before</option><option>1 day before</option></select></div><div class="field"><label>Default bill reminder</label><select><option>2 days before</option><option>7 days before</option><option>Custom</option></select></div><div class="field"><label>Quiet hours start</label><input type="time" value="22:00"></div><div class="field"><label>Quiet hours end</label><input type="time" value="07:00"></div></div><div class="checkline"><input type="checkbox" checked> Push notifications enabled</div><div class="checkline"><input type="checkbox" checked> Local reminders enabled where supported</div><div class="checkline"><input type="checkbox"> Sound and vibration</div><button class="btn primary">Save preferences</button><p class="tiny">Delivery depends on device permissions, connectivity and operating-system behaviour. Delivery history and retry support should be implemented.</p></div>
+</section>
+
+<section class="page" id="recovery">
+  <div class="page-head"><div><div class="eyebrow">A missed date is a chance to make a new plan</div><h1>Overdue recovery</h1><p class="sub">Choose what should happen next. Your original due date stays in history.</p></div></div>
+  <div class="card" id="recoveryRows"><div class="empty">No overdue responsibilities. You are all caught up.</div></div>
+  <div class="notice" style="margin-top:14px">Overdue is calculated from due date/time and the item's status. Completed and cancelled items are not overdue. Rescheduling must preserve the original due date in the activity history.</div>
+</section>
+
+<section class="page" id="family">
+  <div class="page-head"><div><div class="eyebrow">Shared responsibilities, clear permissions</div><h1>Family Sharing</h1><p class="sub">Phase 2 — sharing is always explicit and permission-based.</p></div><span class="pill blue">P2</span></div>
+  <div class="grid two"><div class="card"><h2>Your family group</h2><div class="empty">No family group yet<br><button class="btn primary" style="margin-top:12px">Create family group</button></div></div><div class="card"><h2>Sharing capabilities</h2><div class="checkline">Invite family members</div><div class="checkline">Assign shared responsibilities</div><div class="checkline">Shared grocery lists</div><div class="checkline">Shared family calendar</div><div class="checkline">Member permissions and removal</div></div></div>
+  <div class="notice" style="margin-top:16px"><b>Privacy requirement:</b> Personal, work and financial responsibilities remain private unless the owner explicitly shares them. Support view/edit permissions and clear ownership.</div>
+</section>
+
+<section class="page" id="settings">
+  <div class="page-head"><div><div class="eyebrow">Make the planner yours</div><h1>Profile & Settings</h1><p class="sub">Account, preferences, privacy and support.</p></div></div>
+  <div class="grid two"><div class="card"><h2>Profile</h2><div class="field"><label>Full name</label><input placeholder="Enter your name"></div><div class="field"><label>Email address</label><input type="email" placeholder="Enter your email"></div><div class="field"><label>Mobile number</label><input type="tel" placeholder="Enter your number"></div><div class="field"><label>Profile photo</label><input type="file"></div><div class="field"><label>Timezone</label><select><option>Asia/Kolkata (IST)</option><option>Other timezone</option></select></div><button class="btn primary">Save profile</button></div>
+  <div class="card"><h2>Application preferences</h2><div class="field"><label>Language</label><select><option>English</option><option>Tamil</option><option>Other supported language</option></select></div><div class="field"><label>Week starts on</label><select><option>Sunday</option><option>Monday</option></select></div><div class="field"><label>Time format</label><select><option>12-hour</option><option>24-hour</option></select></div><div class="field"><label>Theme</label><select><option>System default</option><option>Light</option><option>Dark</option></select></div><div class="field"><label>Default context</label><select><option>All contexts</option><option>Home</option><option>Study</option><option>Work</option><option>Personal</option><option>Family</option></select></div></div>
+  <div class="card"><h2>Security & privacy</h2><button class="btn">Change password</button><p><button class="btn">Manage shared permissions</button></p><p><button class="btn">Export my data</button></p><p><button class="btn">Delete account</button></p></div>
+  <div class="card"><h2>Support & information</h2><p><a href="#">Help centre</a></p><p><a href="#">Contact support</a></p><p><a href="#">Terms of service</a></p><p><a href="#">Privacy policy</a></p><button class="btn">Log out</button></div></div>
+</section>
+
+<section class="page" id="spec">
+  <div class="page-head"><div><div class="eyebrow">Product and engineering reference</div><h1>Functional coverage</h1><p class="sub">Screen inventory, data rules and delivery scope.</p></div></div>
+  <div class="card"><h2>Screen inventory</h2><div class="table-wrap"><table><thead><tr><th>ID</th><th>Screen / module</th><th>Priority</th></tr></thead><tbody>
+  <tr><td>01–07</td><td>Splash, onboarding, registration, OTP, profile, contexts, preferences</td><td>P0</td></tr>
+  <tr><td>08</td><td>My Day dashboard</td><td>P0</td></tr><tr><td>09–14</td><td>Quick Add, responsibility list/detail/edit, recurrence, reminders</td><td>P0</td></tr>
+  <tr><td>15–17</td><td>Calendar month, week and day views</td><td>P0</td></tr><tr><td>18–21</td><td>Bills dashboard, add bill, details, payment history</td><td>P0</td></tr>
+  <tr><td>22–29</td><td>Important dates, lists, list details, search/filters, notifications, progress, history, overdue recovery</td><td>P0</td></tr>
+  <tr><td>30–33</td><td>Weekly review, voice capture, smart capture, attachments/payment proof</td><td>P1</td></tr>
+  <tr><td>34–38</td><td>Family group, permissions, shared calendar/lists, expense tracking, AI scheduling</td><td>P2</td></tr>
+  <tr><td>39–40</td><td>Profile/settings, help/support/legal</td><td>P0</td></tr>
+  </tbody></table></div></div>
+  <h2 class="section-title">Core business rules</h2><div class="grid feature-grid">
+    <div class="feature"><b>One responsibility model</b><span>Shared core fields with type-specific details for tasks, bills, renewals, events and dates.</span></div>
+    <div class="feature"><b>Overdue is calculated</b><span>Due date/time passed and status is neither completed nor cancelled.</span></div>
+    <div class="feature"><b>Recurring items</b><span>Generate occurrences idempotently; prevent duplicates and support single-occurrence edits.</span></div>
+    <div class="feature"><b>Preserve history</b><span>Keep original due date, changes, completion and reopening events.</span></div>
+    <div class="feature"><b>Timezone-aware</b><span>Store timestamps consistently and display using the user's timezone.</span></div>
+    <div class="feature"><b>Offline-safe</b><span>Local capture and sync queue; reconcile conflicts without silent data loss.</span></div>
+    <div class="feature"><b>Privacy by default</b><span>User-level data isolation; shared access only with explicit permission.</span></div>
+    <div class="feature"><b>Notification reliability</b><span>Durable server scheduler, push/local scheduling, logs and retry strategy.</span></div>
+    <div class="feature"><b>Payment truth</b><span>Manual paid confirmation in MVP; never imply bank verification.</span></div>
+  </div>
+  <h2 class="section-title">All screens need these UI states</h2><div class="context-list"><span class="pill">Loading / skeleton</span><span class="pill">Empty state</span><span class="pill">Error / retry</span><span class="pill">Offline / pending sync</span><span class="pill">Success</span><span class="pill">Validation</span><span class="pill">Permission denied</span><span class="pill">No search results</span><span class="pill red">Overdue</span><span class="pill green">Completed</span><span class="pill">Recurring edit choice</span><span class="pill">Delete confirmation</span><span class="pill">Session expired</span><span class="pill">Sync conflict</span></div>
+  <h2 class="section-title">Delivery phases</h2><div class="grid three"><div class="feature"><b>P0 — MVP</b><span>Core planner, tasks, bills, calendar, important dates, lists, reminders, progress, settings and recovery.</span></div><div class="feature"><b>P1 — Enhancement</b><span>Weekly review, voice and smart capture, attachments and payment proof.</span></div><div class="feature"><b>P2 — Expansion</b><span>Family sharing, expenses and AI scheduling.</span></div></div>
+</section>
+</div>
+<nav class="mobile-nav"><button class="active" data-page="home"><span>⌂</span>Home</button><button data-page="calendar"><span>▦</span>Calendar</button><button data-page="add"><span>＋</span>Add</button><button data-page="money"><span>⇄</span>Money</button><button data-page="settings"><span>☰</span>More</button></nav>
+</main></div>
+<script>
+const titles={profiles:'Life Profile',home:"My Day",add:"Add Responsibility",tasks:"My Responsibilities",bills:"Bills & Renewals",money:"Money In & Money Out",billform:"Add Bill / Renewal",calendar:"Calendar",dates:"Important Dates",lists:"My Lists",progress:"My Progress",notifications:"Notifications",recovery:"Overdue Recovery",family:"Family Sharing",settings:"Profile & Settings",spec:"Functional Coverage"};
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('topTitle').textContent=titles[id]||id;window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+
+const profileData={
+ "Student":{
+  categories:["Classes & timetable","Assignments","Exams & assessments","Study sessions","Projects","College / school fees","Books & learning materials","Applications & deadlines","Personal & family"],
+  templates:["Daily class timetable","Assignment tracker","Exam preparation plan","Weekly study goals","Fee payment reminders","Project submission checklist"],
+  hint:"Student view: prioritising classes, assignments, exams and study commitments."
+ },
+ "Homemaker":{
+  categories:["Daily household routines","Grocery & shopping","Electricity / water / gas bills","Rent & household payments","Family calendar","Children's school activities","Appointments & health visits","Home maintenance","Important family dates"],
+  templates:["Daily home routine","Weekly grocery checklist","Monthly household bills","School calendar","Family birthday reminders","Home maintenance schedule"],
+  hint:"Homemaker view: prioritising household routines, family coordination and home payments."
+ },
+ "Working Professional":{
+  categories:["Work tasks & deadlines","Meetings & calendar","Follow-ups & calls","Project / delivery milestones","Learning & career goals","Salary / personal finance reminders","Insurance & loan payments","Domain / software renewals","Personal & family"],
+  templates:["Daily work planner","Meeting follow-up list","Weekly priorities","Monthly bill tracker","Insurance renewal reminders","Professional development plan"],
+  hint:"Working Professional view: prioritising work commitments, meetings, follow-ups and personal administration."
+ },
+ "All-in-One":{
+  categories:["Home","Study","Work","Personal","Family","Bills & renewals","Important dates","Lists & routines"],
+  templates:["Daily responsibilities","Monthly bills","Important dates","Weekly life review","Shopping lists","Recurring routines"],
+  hint:"Showing responsibilities across all selected life areas."
+ }
+};
+
+let moneyKindFilter='All';
+function refreshMoneyRows(){
+ const company=document.getElementById('moneyCompanyFilter')?.value||'All';
+ document.querySelectorAll('#moneyRows tr').forEach(row=>{
+  const kindOk=moneyKindFilter==='All'||row.dataset.kind===moneyKindFilter;
+  const companyOk=company==='All'||row.dataset.company===company;
+  row.style.display=kindOk&&companyOk?'':'none';
+ });
+}
+document.querySelectorAll('[data-money-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('[data-money-filter]').forEach(x=>x.classList.toggle('active',x===btn));
+ moneyKindFilter=btn.dataset.moneyFilter;refreshMoneyRows();
+}));
+document.getElementById('moneyCompanyFilter').addEventListener('change',refreshMoneyRows);
+function markMoneyDone(button){
+ const row=button.closest('tr');const inbound=row.dataset.kind==='Inbound';
+ row.cells[6].innerHTML='<span class="pill green">'+(inbound?'Received (manual)':'Paid (manual)')+'</span>';
+ button.disabled=true;button.textContent='Confirmed';
+}
+document.getElementById('moneyForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const direction=document.getElementById('mDirection').value;
+ const company=document.getElementById('mCompany').value;
+ const business=document.getElementById('mBusiness').value;
+ const party=document.getElementById('mParty').value.trim();
+ const purpose=document.getElementById('mPurpose').value.trim();
+ const amount=Number(document.getElementById('mAmount').value);
+ const account=document.getElementById('mAccount').value;
+ const date=document.getElementById('mDate').value;
+ const status=document.getElementById('mStatus').value;
+ if(!party||!amount||!date)return;
+ const tr=document.createElement('tr');tr.dataset.kind=direction;tr.dataset.company=company;
+ const cells=[direction==='Inbound'?'<span class="pill green">In</span>':'<span class="pill red">Out</span>',company,business,party+(purpose?' · '+purpose:''),'₹'+amount.toLocaleString('en-IN'),account,new Date(date+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),'<span class="pill amber">'+status+'</span>',''];
+ cells.forEach((value,i)=>{const td=document.createElement('td');td.innerHTML=value;if(i===3)td.className=direction==='Inbound'?'money-in':'money-out';tr.appendChild(td);});
+ const action=document.createElement('button');action.className='btn small';action.textContent=direction==='Inbound'?'Received':'Paid';action.onclick=()=>markMoneyDone(action);tr.lastElementChild.appendChild(action);
+ document.getElementById('moneyRows').prepend(tr);
+ e.target.reset();refreshMoneyRows();
+ alert('Added to this prototype view only. Connect the API/database for permanent records and scheduled notifications.');
+});
+
+function setProfile(name){
+ const data=profileData[name]||profileData["All-in-One"];
+ const hint=document.getElementById('profileHint');
+ const selected=document.getElementById('selectedProfileText');
+ if(hint) hint.textContent=data.hint;
+ if(selected) selected.textContent='Current profile: '+name;
+ document.querySelectorAll('.profile-choice').forEach(b=>b.style.borderColor=b.dataset.profile===name?'var(--brand)':'var(--line)');
+ const cats=document.getElementById('profileCategoryPanel');
+ const temps=document.getElementById('profileTemplatePanel');
+ if(cats) cats.innerHTML='<div class="context-list">'+data.categories.map(x=>'<span class="context">'+x+'</span>').join('')+'</div>';
+ if(temps) temps.innerHTML=data.templates.map(x=>'<div class="notice">'+x+'</div>').join('');
+}
+
+setProfile('All-in-One');
+document.querySelectorAll('.context').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.context').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}));
+document.querySelectorAll('.tabs').forEach(group=>group.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{group.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active')})));
+document.getElementById('responsibilityForm').addEventListener('submit',e=>{e.preventDefault();const title=document.getElementById('rTitle').value.trim();if(!title)return;const row=document.createElement('div');row.className='task';const cb=document.createElement('input');cb.type='checkbox';const body=document.createElement('div');const strong=document.createElement('div');strong.className='task-title';strong.textContent=title;const meta=document.createElement('div');meta.className='task-meta';meta.textContent=[document.getElementById('rContext').value,document.getElementById('rDate').value||'No due date',document.getElementById('rType').value].join(' · ');body.append(strong,meta);row.append(cb,body);const list=document.querySelector('#tasks .card');list.prepend(row);e.target.reset();alert('Added to this prototype view. Connect an API/database for persistent storage.');showPage('tasks');});
+</script>
+</body>
+</html>
