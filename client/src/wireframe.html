@@ -106,7 +106,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1
       <div class="field"><label>Description / notes</label><textarea placeholder="Add any useful details (optional)"></textarea></div>
       <div class="field"><label>Attachment</label><input type="file"></div>
       <button class="btn primary" type="submit">Save responsibility</button>
-      <p class="tiny">Your entries are saved in this browser on this device.</p>
+      <p class="tiny">Your entries are saved to your local planner database.</p>
     </form></div>
     <div class="stack"><div class="card"><h2>Quick capture</h2><p class="muted">Type what you have in mind. Smart suggestions can later identify dates, context and reminder needs.</p><div class="field"><label>Natural-language capture</label><textarea placeholder="Describe what you need to do and when."></textarea></div><button class="btn">Suggest details (planned P1)</button><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Capture options</h3><div class="checkline">＋ Text entry</div><div class="checkline">◉ Voice capture <span class="pill">P1</span></div><div class="checkline">↗ Share from other apps <span class="pill">Future</span></div></div><div class="notice"><b>Design rule:</b> A basic task can be saved with its title alone. Bills and renewals require their relevant due or expiry date before they can be saved.</div></div>
   </div>
@@ -125,7 +125,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1
   <div class="page-head"><div><div class="eyebrow">Never miss a payment or renewal</div><h1>Bills & Renewals</h1><p class="sub">Track due dates, payments and expiry dates.</p></div><button class="btn primary" data-scroll-to="billEntryForm">＋ Add bill</button></div>
   <div class="grid stats"><div class="card"><div class="tiny">UPCOMING</div><div class="stat-num" id="upcomingBillsTotal">₹0</div></div><div class="card"><div class="tiny">OVERDUE</div><div class="stat-num" id="overdueBillsTotal" style="color:var(--red)">₹0</div></div><div class="card"><div class="tiny">PAID</div><div class="stat-num" id="paidBillsTotal">₹0</div></div><div class="card"><div class="tiny">RECURRING BILLS</div><div class="stat-num" id="renewalsSoonCount">0</div></div></div>
   <div class="tabs"><button class="tab active">All</button><button class="tab">Upcoming</button><button class="tab">Due</button><button class="tab">Overdue</button><button class="tab">Paid</button></div>
-  <div class="card table-wrap"><table><thead><tr><th>Bill / Renewal</th><th>Category</th><th>Amount</th><th>Due / Expiry</th><th>Status</th></tr></thead><tbody id="billRows"><tr class="empty-row"><td colspan="5"><div class="empty">No bills yet. Enter your first bill below.</div></td></tr></tbody></table></div>
+  <div class="card table-wrap"><table><thead><tr><th>Bill / Renewal</th><th>Category</th><th>Amount</th><th>Due / Expiry</th><th>Status</th><th>Actions</th></tr></thead><tbody id="billRows"><tr class="empty-row"><td colspan="6"><div class="empty">No bills yet. Enter your first bill below.</div></td></tr></tbody></table></div>
   <h2 class="section-title" id="billEntryForm">Add a bill or renewal</h2>
   <div class="card"><form id="billForm"><div class="form-grid">
     <div class="field"><label>Name *</label><input id="billName" required placeholder="Enter bill or renewal name"></div>
