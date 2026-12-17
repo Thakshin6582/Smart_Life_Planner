@@ -1,22 +1,50 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
+import session from 'express-session';
+import MongoStore from 'connect-mongo';
 import cron from 'node-cron';
 import { connectDatabase } from './config/db.js';
 import plannerRoutes from './routes/plannerRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import supportRoutes from './routes/supportRoutes.js';
 import { deliverDueReminders, generateRecurringImportantDates } from './services/plannerService.js';
 import { errorHandler } from './utils/errors.js';
-import { attachDefaultProfile } from './middleware/defaultProfile.js';
+import { authenticateSession } from './middleware/authenticateSession.js';
 
 const app = express();
 const port = Number(process.env.PORT) || 5000;
+const sessionSecret = String(process.env.SESSION_SECRET || '');
+if (sessionSecret.length < 32 || sessionSecret.startsWith('replace-with-')) {
+  throw new Error('Set SESSION_SECRET to a private random value of at least 32 characters in server/.env.');
+}
 
 app.use(cors({
   origin: ['http://localhost:5173', 'http://127.0.0.1:5173'],
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  credentials: true,
 }));
-app.use(express.json({ limit: '2mb' }));
-app.use('/api', attachDefaultProfile, plannerRoutes);
+app.use(express.json({ limit: '9mb' }));
+app.use(session({
+  name: 'smart-life-planner.sid',
+  secret: sessionSecret,
+  resave: false,
+  saveUninitialized: false,
+  store: MongoStore.create({
+    mongoUrl: process.env.MONGO_URI,
+    collectionName: 'sessions',
+    ttl: 7 * 24 * 60 * 60,
+  }),
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  },
+}));
+app.use('/api/auth', authRoutes);
+app.use('/api/support', supportRoutes);
+app.use('/api', authenticateSession, plannerRoutes);
 app.use(errorHandler);
 
 try {

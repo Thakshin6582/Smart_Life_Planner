@@ -9,21 +9,9 @@ export async function connectDatabase() {
       .hasNext();
     if (!exists) await Model.createCollection();
   }));
-  let profile = await models.profiles.findOne({ isDefault: true });
-
-  if (!profile) {
-    profile = await models.profiles.create({
-      name: 'My Life Planner',
-      selectedProfile: 'All-in-One',
-      isDefault: true,
-    });
-  }
-
-  await models.settings.findOneAndUpdate(
-    { profile: profile._id },
-    { $setOnInsert: { profile: profile._id } },
-    { upsert: true, returnDocument: 'after', runValidators: true },
+  await models.users.init();
+  await models.users.collection.updateMany(
+    { recoveryCodeHash: { $exists: true } },
+    { $unset: { recoveryCodeHash: '' } },
   );
-
-  return profile;
 }

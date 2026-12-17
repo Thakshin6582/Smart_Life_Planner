@@ -1,5 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Login from './Login.jsx';
+import InfoPages from './InfoPages.jsx';
 import { api } from './services/api.js';
 import wireframe from './wireframe.html?raw';
 
@@ -31,6 +34,116 @@ const pageTitles = {
   settings: 'Profile & Settings',
   spec: 'Functional Coverage',
 };
+
+const timezoneOptions = [
+  'Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Asia/Tokyo',
+  'Europe/London', 'Europe/Paris', 'America/Los_Angeles', 'America/Chicago',
+  'America/New_York', 'Australia/Sydney', 'UTC',
+];
+
+function ProfilePage({ profile, user, feedback, onEdit, onDashboard }) {
+  const name = profile?.fullName || profile?.name || user?.fullName || user?.name || user?.email?.split('@')[0] || 'Planner user';
+  const email = profile?.email || user?.email || '';
+  const mobile = profile?.mobileNumber || profile?.mobile || user?.mobileNumber || '';
+  const timezone = profile?.timezone || user?.timezone || 'Asia/Kolkata';
+  const photo = profile?.profilePhoto || profile?.photoData || user?.profilePhoto || '';
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+  return (
+    <main className="profile-route">
+      <style>{`
+        .profile-route{position:relative;isolation:isolate;min-height:100vh;display:grid;place-items:center;padding:24px;background:transparent;color:var(--glass-ink);font:15px/1.5 Inter,system-ui,sans-serif}
+        .profile-route-card{width:min(100%,660px);padding:clamp(22px,5vw,40px);border:1px solid #ffffffbd;border-radius:22px;background:var(--glass-surface);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:var(--glass-shadow)}
+        .profile-route-card h1{margin:18px 0 5px;font-size:30px}.profile-route-card .muted{margin:0 0 24px;color:var(--glass-muted)}
+        .profile-route-avatar{width:112px;height:112px;display:grid;place-items:center;overflow:hidden;border:4px solid #ffffffd9;border-radius:50%;background:var(--glass-accent-soft);color:var(--glass-accent-dark);font-size:30px;font-weight:750;box-shadow:0 10px 24px rgba(37,99,235,.16)}
+        .profile-route-avatar img{width:100%;height:100%;object-fit:cover}.profile-route-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px 0}
+        .profile-route-detail{padding:14px;border:1px solid #ffffffd1;border-radius:13px;background:#ffffff80}.profile-route-detail small{display:block;color:var(--glass-muted);margin-bottom:3px}
+        .profile-route-actions{display:flex;gap:10px;flex-wrap:wrap}
+        .profile-route .btn{border:1px solid var(--glass-line);border-radius:10px;padding:10px 15px;background:#ffffffa8;color:var(--glass-ink);font:650 14px Inter,system-ui,sans-serif;cursor:pointer}
+        .profile-route .btn.primary{border-color:var(--primary);background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff}
+        .profile-route-feedback{position:fixed;top:20px;right:20px;z-index:5;max-width:min(420px,calc(100vw - 40px));padding:13px 16px;border:1px solid #ffffffd1;border-radius:13px;background:#ffffffdf;backdrop-filter:blur(16px);box-shadow:0 10px 28px #1720331a;font-size:13px}
+        @media(max-width:520px){.profile-route{padding:14px}.profile-route-details{grid-template-columns:1fr}.profile-route-card h1{font-size:25px}}
+      `}</style>
+      {feedback && <div className="profile-route-feedback" role="status">{feedback}</div>}
+      <article className="profile-route-card">
+        <div className="profile-route-avatar">{photo ? <img src={photo} alt={`${name}'s profile`} /> : initials || 'P'}</div>
+        <h1>{name}</h1>
+        <p className="muted">Your profile information</p>
+        <div className="profile-route-details">
+          <div className="profile-route-detail"><small>Full name</small><strong>{name}</strong></div>
+          <div className="profile-route-detail"><small>Registered email</small><strong>{email || 'Not available'}</strong></div>
+          <div className="profile-route-detail"><small>Mobile number</small><strong>{mobile || 'Not provided'}</strong></div>
+          <div className="profile-route-detail"><small>Timezone</small><strong>{timezone}</strong></div>
+        </div>
+        <div className="profile-route-actions">
+          <button className="btn primary" type="button" onClick={onEdit}>Edit Profile</button>
+          <button className="btn" type="button" onClick={onDashboard}>Back to Dashboard</button>
+        </div>
+      </article>
+    </main>
+  );
+}
+
+function ProfileSettingsForm({
+  profile,
+  photoStatus,
+  photoInputRef,
+  onChange,
+  onPhotoSelect,
+  onPhotoRemove,
+  onSubmit,
+  onCancel,
+}) {
+  const initials = profile.fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('');
+  return (
+    <form className="profile-settings-form" onSubmit={onSubmit}>
+      <div className="field">
+        <label htmlFor="settingName">Full name</label>
+        <input id="settingName" autoComplete="name" value={profile.fullName} onChange={(event) => onChange('fullName', event.target.value)} required maxLength={120} />
+      </div>
+      <div className="field">
+        <label htmlFor="settingEmail">Account email address</label>
+        <input id="settingEmail" type="email" autoComplete="email" value={profile.email} readOnly />
+      </div>
+      <div className="field">
+        <label htmlFor="settingMobile">Mobile number</label>
+        <input id="settingMobile" type="tel" autoComplete="tel" value={profile.mobileNumber} onChange={(event) => onChange('mobileNumber', event.target.value)} maxLength={40} />
+      </div>
+      <div className="field">
+        <span>Profile photo</span>
+        <div className="profile-photo-preview-row">
+          <span className="profile-avatar profile-avatar-large">
+            {profile.profilePhoto ? <img src={profile.profilePhoto} alt="Profile preview" /> : initials || 'P'}
+          </span>
+          <div className="profile-photo-controls">
+            <button className="btn small" type="button" onClick={() => photoInputRef.current?.click()}>
+              {profile.profilePhoto ? 'Change Photo' : 'Upload Photo'}
+            </button>
+            {profile.profilePhoto && <button className="btn small" type="button" onClick={onPhotoRemove}>Remove Photo</button>}
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              hidden
+              onChange={(event) => onPhotoSelect(event)}
+            />
+          </div>
+        </div>
+        {photoStatus && <span className="tiny" role="status" aria-live="polite">{photoStatus}</span>}
+      </div>
+      <div className="field">
+        <label htmlFor="settingTimezone">Timezone</label>
+        <select id="settingTimezone" value={profile.timezone} onChange={(event) => onChange('timezone', event.target.value)}>
+          {timezoneOptions.map((zone) => <option key={zone} value={zone}>{zone.replace(/_/g, ' ')}</option>)}
+          {!timezoneOptions.includes(profile.timezone) && <option value={profile.timezone}>{profile.timezone.replace(/_/g, ' ')}</option>}
+        </select>
+      </div>
+      <div className="profile-settings-actions">
+        <button className="btn primary" type="submit">Save profile</button>
+        <button className="btn" type="button" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
 
 const profiles = {
   Student: {
@@ -122,6 +235,7 @@ function toApi(resource, entry) {
       dueDate: entry.date || null,
       dueTime: entry.time || '',
       type: entry.type || 'Task',
+      owner: entry.owner || 'Me',
       priority: entry.priority || 'Medium',
       status: entry.status || 'Pending',
       recurrence: { type: entry.repeat || 'Never' },
@@ -202,9 +316,20 @@ function formatMoneyTotals(entries) {
 }
 
 function statusClass(status) {
-  if (status === 'Paid' || status === 'Received' || status === 'Completed') return 'pill green';
-  if (status === 'Overdue') return 'pill red';
-  return 'pill amber';
+  if (['Paid', 'Received', 'Completed'].includes(status)) return 'pill green';
+  if (['In Progress', 'Due'].includes(status)) return 'pill blue';
+  if (status === 'On Hold') return 'pill purple';
+  if (['Overdue', 'Cancelled'].includes(status)) return status === 'Cancelled' ? 'pill gray' : 'pill red';
+  if (['Pending', 'Upcoming'].includes(status)) return 'pill amber';
+  return 'pill gray';
+}
+
+function priorityClass(priority) {
+  return `pill priority-badge priority-${String(priority || 'Medium').toLowerCase()}`;
+}
+
+function statusBadgeClass(status) {
+  return `${statusClass(status)} status-pill`;
 }
 
 function setText(id, value) {
@@ -224,25 +349,67 @@ function actionButton(label, action, resource, id) {
 }
 
 function App() {
-  const [loggedIn, setLoggedIn] = useState(sessionStorage.getItem('smart-life-planner.demo-session') === 'account-v2');
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [profileData, setProfileData] = useState(null);
+  const [profileForm, setProfileForm] = useState({
+    fullName: '',
+    email: '',
+    mobileNumber: '',
+    profilePhoto: '',
+    timezone: 'Asia/Kolkata',
+  });
+  const [profilePhotoStatus, setProfilePhotoStatus] = useState('');
+  const [settingsFormMount, setSettingsFormMount] = useState(null);
   const [activePage, setActivePage] = useState('home');
   const [feedback, setFeedback] = useState('');
+  const [dialog, setDialog] = useState(null);
+  const [dialogError, setDialogError] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
   const moneyFilter = useRef('All');
+  const dashboardContextFilter = useRef('All');
+  const pendingTaskUpdates = useRef(new Set());
   const initialized = useRef(false);
   const entriesRef = useRef(emptyEntries());
-  const profilePhotoRef = useRef('');
-  const savedProfilePhotoRef = useRef('');
-  const photoActionRef = useRef('');
+  const profilePhotoInputRef = useRef(null);
   const calendarMonth = useRef(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const calendarSelection = useRef(new Date());
   const calendarView = useRef('Month');
   const calendarRecords = useRef([]);
 
   useEffect(() => {
-    if (!loggedIn || initialized.current) return;
+    let active = true;
+    api.auth.me()
+      .then(({ user: currentUser }) => {
+        if (!active) return;
+        setUser(currentUser);
+        setLoggedIn(true);
+      })
+      .catch((error) => {
+        if (error.status !== 401) console.error('Unable to restore the account session.', error);
+      })
+      .finally(() => {
+        if (active) setAuthLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!loggedIn) return;
+    if (location.pathname === '/profile') {
+      initialized.current = false;
+      return;
+    }
+    if (initialized.current) return;
     initialized.current = true;
     loadPlanner();
-  }, [loggedIn]);
+  }, [loggedIn, location.pathname]);
+
+  useEffect(() => {
+    if (loggedIn && location.pathname === '/settings') showPage('settings');
+  }, [loggedIn, location.pathname]);
 
   useEffect(() => {
     if (!loggedIn) return undefined;
@@ -258,15 +425,53 @@ function App() {
     return () => window.clearInterval(timer);
   }, [loggedIn]);
 
+  useEffect(() => {
+    if (!loggedIn) return undefined;
+    const timer = window.setInterval(() => {
+      const current = profileData || user || {};
+      updateProfileDisplay(
+        current.fullName || current.name || current.email?.split('@')[0] || '',
+        current.profilePhoto || current.photoData || '',
+        current.timezone || 'Asia/Kolkata',
+      );
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [loggedIn, profileData, user]);
+
   function notify(message) {
     setFeedback(message);
     window.setTimeout(() => setFeedback(''), 3500);
   }
 
-  async function loadPlanner() {
+  function openDialog(options) {
+    setDialogError('');
+    setDialog(options);
+  }
+
+  function closeProfileMenu() {
+    document.getElementById('profileDropdown')?.classList.remove('is-open');
+    document.querySelector('.profile-menu')?.classList.remove('is-open');
+    document.getElementById('profileIdentity')?.setAttribute('aria-expanded', 'false');
+  }
+
+  async function submitDialog(event) {
+    event.preventDefault();
+    if (!dialog) return;
+    setDialogError('');
+    const values = Object.fromEntries(new FormData(event.currentTarget).entries());
     try {
-      ensureManagementPanel();
-      const [tasks, bills, dates, lists, transactions, profile, calendarItems, settings, companies, businesses, accounts, notifications, dashboard, reviews, families, financeSummary] = await Promise.all([
+      const nextDialog = await dialog.onSubmit(values);
+      setDialog(nextDialog && typeof nextDialog === 'object' ? nextDialog : null);
+    } catch (error) {
+      setDialogError(error.message || 'Unable to complete this action.');
+    }
+  }
+
+  async function loadPlanner() {
+    ensureManagementPanel();
+    let responseData;
+    try {
+      responseData = await Promise.all([
         api.list('responsibilities'),
         api.list('bills'),
         api.list('important_dates'),
@@ -284,6 +489,16 @@ function App() {
         api.list('family_groups'),
         api.financeSummary(),
       ]);
+    } catch (error) {
+      console.error('Unable to load planner data from the API.', error);
+      notify(error.name === 'ApiConnectionError'
+        ? `Unable to connect to the planner API: ${error.message}`
+        : `Unable to load planner data: ${error.message}`);
+      return;
+    }
+
+    try {
+      const [tasks, bills, dates, lists, transactions, profile, calendarItems, settings, companies, businesses, accounts, notifications, dashboard, reviews, families, financeSummary] = responseData;
       const entries = {
         tasks: tasks.map((item) => fromApi('responsibilities', item)),
         bills: bills.map((item) => fromApi('bills', item)),
@@ -304,22 +519,75 @@ function App() {
       renderFamilyGroups(families);
       setText('notificationCount', dashboard.counts.notifications);
     } catch (error) {
-      console.error('Unable to load planner data from the API.', error);
-      notify(`Unable to connect to the planner API: ${error.message}`);
+      console.error('Unable to render loaded planner data.', error);
+      notify(`Planner data loaded, but could not be displayed: ${error.message}`);
     }
   }
 
   function ensureManagementPanel() {
     const greeting = document.querySelector('#home .page-head h1');
-    if (greeting) greeting.id = 'dashboardGreeting';
+    if (greeting) {
+      greeting.id = 'dashboardGreeting';
+      let timeGreeting = greeting.parentElement?.querySelector('#dashboardTimeGreeting, .sub');
+      if (!timeGreeting) {
+        timeGreeting = document.createElement('p');
+        timeGreeting.className = 'sub';
+        greeting.insertAdjacentElement('afterend', timeGreeting);
+      }
+      timeGreeting.id = 'dashboardTimeGreeting';
+    }
+    const sidebar = document.querySelector('.sidebar');
+    sidebar?.querySelectorAll('.nav button').forEach((button) => {
+      const textNodes = [...button.childNodes].filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      const label = textNodes.map((node) => node.textContent.trim()).join(' ');
+      if (!label) return;
+      textNodes.forEach((node) => node.remove());
+      let text = button.querySelector('.nav-text');
+      if (!text) {
+        text = document.createElement('span');
+        text.className = 'nav-text';
+        button.append(text);
+      }
+      text.textContent = label;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    });
+    const topbar = document.querySelector('.topbar');
+    const topbarLeading = topbar?.firstElementChild;
+    if (topbar && topbarLeading && !topbar.querySelector('.sidebar-toggle')) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'sidebar-toggle';
+      toggle.dataset.action = 'toggle-sidebar';
+      const mobileNavigation = window.matchMedia('(max-width: 900px)').matches;
+      const toggleLabel = mobileNavigation ? 'Open navigation' : 'Collapse sidebar';
+      toggle.setAttribute('aria-label', toggleLabel);
+      toggle.setAttribute('aria-expanded', String(!mobileNavigation));
+      toggle.title = toggleLabel;
+      toggle.textContent = '☰';
+      const titleBlock = document.createElement('div');
+      titleBlock.className = 'topbar-title-block';
+      while (topbarLeading.firstChild) titleBlock.append(topbarLeading.firstChild);
+      topbarLeading.classList.add('topbar-leading');
+      topbarLeading.append(toggle, titleBlock);
+    }
     const topActions = document.querySelector('.top-actions');
+    const notificationsButton = topActions?.querySelector(':scope > .btn:not(.primary)');
+    if (notificationsButton) {
+      notificationsButton.classList.add('notification-button');
+      notificationsButton.setAttribute('aria-label', 'Notifications');
+    }
     if (topActions && !document.getElementById('profileIdentity')) {
+      const menu = document.createElement('div');
+      menu.className = 'profile-menu';
       const identity = document.createElement('button');
       identity.type = 'button';
       identity.className = 'profile-identity';
       identity.id = 'profileIdentity';
-      identity.dataset.action = 'open-profile';
-      identity.setAttribute('aria-label', 'Open profile settings');
+      identity.dataset.action = 'toggle-profile-menu';
+      identity.setAttribute('aria-label', 'Open user profile menu');
+      identity.setAttribute('aria-haspopup', 'menu');
+      identity.setAttribute('aria-expanded', 'false');
       const avatar = document.createElement('span');
       avatar.className = 'profile-avatar';
       avatar.id = 'profileAvatar';
@@ -327,8 +595,49 @@ function App() {
       name.className = 'profile-identity-name';
       name.id = 'profileIdentityName';
       name.textContent = 'My profile';
-      identity.append(avatar, name);
-      topActions.prepend(identity);
+      const arrow = document.createElement('span');
+      arrow.className = 'profile-menu-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      chevron.setAttribute('viewBox', '0 0 24 24');
+      chevron.setAttribute('width', '16');
+      chevron.setAttribute('height', '16');
+      chevron.setAttribute('fill', 'none');
+      chevron.setAttribute('stroke', 'currentColor');
+      chevron.setAttribute('stroke-width', '2');
+      chevron.setAttribute('stroke-linecap', 'round');
+      chevron.setAttribute('stroke-linejoin', 'round');
+      const chevronPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      chevronPath.setAttribute('d', 'm6 9 6 6 6-6');
+      chevron.append(chevronPath);
+      arrow.append(chevron);
+      identity.append(avatar, name, arrow);
+      const dropdown = document.createElement('div');
+      dropdown.className = 'profile-dropdown';
+      dropdown.id = 'profileDropdown';
+      dropdown.setAttribute('role', 'menu');
+      const menuName = document.createElement('strong');
+      menuName.id = 'profileDropdownName';
+      const menuEmail = document.createElement('small');
+      menuEmail.id = 'profileDropdownEmail';
+      const divider = document.createElement('span');
+      divider.className = 'profile-dropdown-divider';
+      dropdown.append(menuName, menuEmail, divider);
+      [
+        ['View Profile', 'view-profile'],
+        ['Edit Profile', 'edit-profile'],
+        ['Settings', 'open-settings'],
+        ['Logout', 'logout'],
+      ].forEach(([label, action]) => {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.dataset.action = action;
+        option.setAttribute('role', 'menuitem');
+        option.textContent = label;
+        dropdown.append(option);
+      });
+      menu.append(identity, dropdown);
+      topActions.append(menu);
     }
     const taskSearch = document.querySelector('#tasks input.search');
     if (taskSearch) taskSearch.id = 'responsibilitySearch';
@@ -342,54 +651,12 @@ function App() {
     document.querySelectorAll('#calendar .grid.two .checkline input').forEach((input, index) => {
       input.dataset.calendarFilter = ['Task', 'Bill', 'Event', 'Important date', 'context'][index];
     });
+    document.querySelectorAll('.dashboard-context-filters [data-dashboard-context]').forEach((button) => {
+      button.classList.toggle('selected', button.dataset.dashboardContext === dashboardContextFilter.current);
+    });
     const settingPage = document.getElementById('settings');
-    const profileCard = settingPage?.querySelector('.grid.two .card:first-child');
-    if (profileCard) {
-      const inputs = profileCard.querySelectorAll('input');
-      if (inputs[0]) inputs[0].id = 'settingName';
-      if (inputs[1]) inputs[1].id = 'settingEmail';
-      if (inputs[2]) inputs[2].id = 'settingMobile';
-      if (inputs[3]) {
-        inputs[3].id = 'settingPhoto';
-        inputs[3].accept = 'image/*';
-        if (inputs[3].dataset.photoChangeBound !== 'true') {
-          inputs[3].dataset.photoChangeBound = 'true';
-          inputs[3].addEventListener('change', () => selectProfilePhoto(inputs[3]));
-        }
-        let preview = document.getElementById('profilePhotoPreview')?.closest('.profile-photo-preview-row');
-        if (!preview) {
-          const preview = document.createElement('div');
-          preview.className = 'profile-photo-preview-row';
-          const avatar = document.createElement('span');
-          avatar.className = 'profile-avatar profile-avatar-large';
-          avatar.id = 'profilePhotoPreview';
-          const remove = document.createElement('button');
-          remove.className = 'btn small';
-          remove.type = 'button';
-          remove.textContent = 'Remove photo';
-          const status = document.createElement('span');
-          status.className = 'tiny';
-          status.id = 'profilePhotoStatus';
-          status.setAttribute('role', 'status');
-          status.setAttribute('aria-live', 'polite');
-          preview.append(avatar, remove, status);
-          inputs[3].closest('.field')?.append(preview);
-        }
-        preview = document.getElementById('profilePhotoPreview')?.closest('.profile-photo-preview-row');
-        const removeButton = preview?.querySelector('button');
-        if (removeButton) {
-          removeButton.removeAttribute('data-action');
-          if (removeButton.dataset.photoRemoveBound !== 'true') {
-            removeButton.dataset.photoRemoveBound = 'true';
-            removeButton.addEventListener('click', () => removeProfilePhoto(removeButton));
-          }
-        }
-      }
-      const timezone = profileCard.querySelector('select');
-      if (timezone) timezone.id = 'settingTimezone';
-      const save = profileCard.querySelector('button');
-      if (save) save.dataset.action = 'save-profile';
-    }
+    const profileFormMount = settingPage?.querySelector('#profileSettingsFormMount');
+    if (profileFormMount && profileFormMount !== settingsFormMount) setSettingsFormMount(profileFormMount);
     const preferenceCard = settingPage?.querySelectorAll('.grid.two .card')[1];
     if (preferenceCard) {
       preferenceCard.querySelectorAll('select').forEach((input, index) => {
@@ -695,7 +962,7 @@ function App() {
       ...entriesRef.current.tasks.map((item) => ({ ...item, kind: 'Task', date: item.date })),
       ...entriesRef.current.bills.map((item) => ({ ...item, kind: 'Bill', date: item.date })),
       ...entriesRef.current.dates.map((item) => ({ ...item, kind: 'Important date', date: item.date })),
-    ].filter((item) => item.date && item.date >= todayString() && (item.status !== 'Completed' && item.status !== 'Cancelled'))
+    ].filter((item) => item.date && item.date >= todayString() && (item.status !== 'Completed' && item.status !== 'Cancelled') && contextMatches(item))
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(0, 8);
     upcoming.forEach((item) => appendUpcomingItem(item.title, item.date, item.context, item.kind));
@@ -762,36 +1029,57 @@ function App() {
   }
 
   function applyProfile(profile) {
-    setProfile(profile.selectedProfile || 'All-in-One', false);
-    profilePhotoRef.current = profile.photoData || '';
-    savedProfilePhotoRef.current = profile.photoData || '';
-    photoActionRef.current = '';
-    const fields = {
-      settingName: profile.name,
-      settingEmail: profile.email || '',
-      settingMobile: profile.mobile || '',
-      settingTimezone: profile.timezone || 'Asia/Kolkata',
+    const fullName = profile.fullName || profile.name || user?.fullName || user?.name || user?.email?.split('@')[0] || '';
+    const normalized = {
+      ...profile,
+      fullName,
+      name: fullName,
+      email: profile.email || user?.email || '',
+      mobileNumber: profile.mobileNumber ?? profile.mobile ?? user?.mobileNumber ?? '',
+      profilePhoto: profile.profilePhoto ?? profile.photoData ?? user?.profilePhoto ?? '',
+      timezone: profile.timezone || user?.timezone || 'Asia/Kolkata',
     };
-    Object.entries(fields).forEach(([id, value]) => {
-      const input = document.getElementById(id);
-      if (input) input.value = value;
+    setProfileData(normalized);
+    setUser((previous) => ({ ...previous, ...normalized }));
+    setProfile(profile.selectedProfile || 'All-in-One', false);
+    setProfileForm({
+      fullName: normalized.fullName,
+      email: normalized.email,
+      mobileNumber: normalized.mobileNumber,
+      profilePhoto: normalized.profilePhoto,
+      timezone: normalized.timezone,
     });
-    updateProfileDisplay(profile.name, profilePhotoRef.current);
-    setPhotoStatus(profilePhotoRef.current ? 'Profile photo saved.' : '');
+    updateProfileDisplay(fullName, normalized.profilePhoto, normalized.timezone, normalized.email);
+    setPhotoStatus(normalized.profilePhoto ? 'Profile photo saved.' : '');
   }
 
   function setPhotoStatus(message) {
-    const status = document.getElementById('profilePhotoStatus');
-    if (status) status.textContent = message;
+    setProfilePhotoStatus(message);
   }
 
-  function updateProfileDisplay(name, photoData) {
-    const fullName = name?.trim() || 'My profile';
-    const hour = new Date().getHours();
+  function updateProfileDisplay(name, photoData, timezone = profileData?.timezone || user?.timezone || 'Asia/Kolkata', email = profileData?.email || user?.email || '') {
+    const fullName = name?.trim() || user?.name || user?.email?.split('@')[0] || 'My profile';
+    let hour;
+    try {
+      hour = Number(new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        hour12: false,
+        timeZone: timezone,
+      }).format(new Date())) % 24;
+    } catch {
+      hour = Number(new Intl.DateTimeFormat('en-US', {
+        hour: 'numeric',
+        hour12: false,
+        timeZone: 'Asia/Kolkata',
+      }).format(new Date())) % 24;
+    }
     const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    setText('dashboardGreeting', name?.trim() ? `${greeting}, ${name.trim()}!` : `${greeting}!`);
+    setText('dashboardGreeting', `Welcome, ${fullName}! 👋`);
+    setText('dashboardTimeGreeting', `${greeting}! Let’s organise what matters today.`);
     setText('profileIdentityName', fullName);
-    for (const id of ['profileAvatar', 'profilePhotoPreview']) {
+    setText('profileDropdownName', fullName);
+    setText('profileDropdownEmail', email);
+    for (const id of ['profileAvatar']) {
       const avatar = document.getElementById(id);
       if (!avatar) continue;
       avatar.replaceChildren();
@@ -856,33 +1144,33 @@ function App() {
     });
   }
 
-  async function selectProfilePhoto(input) {
+  async function selectProfilePhoto(event) {
+    const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
       input.value = '';
-      return notify('Choose an image file for your profile photo.');
+      return notify('Choose a JPG, JPEG, PNG, or WebP profile photo.');
     }
-    if (file.size > 1_000_000) {
+    if (file.size > 5 * 1024 * 1024) {
       input.value = '';
-      return notify('Choose a profile photo smaller than 1 MB.');
+      return notify('Choose a profile photo no larger than 5 MB.');
     }
     try {
       const originalPhoto = await readProfilePhoto(file);
-      profilePhotoRef.current = originalPhoto;
-      photoActionRef.current = 'added';
-      updateProfileDisplay(document.getElementById('settingName')?.value, originalPhoto);
-      setPhotoStatus('Profile photo uploaded. Click Save profile to save it.');
+      setProfileForm((previous) => ({ ...previous, profilePhoto: originalPhoto }));
+      updateProfileDisplay(profileForm.fullName, originalPhoto);
+      setPhotoStatus('Profile photo uploaded. Click Save Profile to save it.');
       try {
         const resizedPhoto = await resizeProfilePhoto(file);
-        profilePhotoRef.current = resizedPhoto;
-        photoActionRef.current = 'added';
-        updateProfileDisplay(document.getElementById('settingName')?.value, resizedPhoto);
+        setProfileForm((previous) => ({ ...previous, profilePhoto: resizedPhoto }));
+        updateProfileDisplay(profileForm.fullName, resizedPhoto);
       } catch (error) {
         console.warn('Using the original profile image because it could not be resized.', error);
       }
-      setPhotoStatus('Profile photo uploaded. Click Save profile to save it.');
-      notify('Profile photo uploaded. Click Save profile to save it.');
+      setPhotoStatus('Profile photo uploaded. Click Save Profile to save it.');
+      input.value = '';
+      notify('Profile photo uploaded. Click Save Profile to save it.');
     } catch (error) {
       input.value = '';
       notify(error.message);
@@ -1042,70 +1330,144 @@ function App() {
 
   function createTaskRow(entry) {
     const row = document.createElement('div');
-    row.className = 'task';
+    row.className = 'task task-grid task-grid-row';
     row.dataset.taskId = entry.id;
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = entry.status === 'Completed';
+    checkbox.disabled = pendingTaskUpdates.current.has(entry.id);
+    checkbox.setAttribute('aria-label', `Mark ${entry.title} complete`);
+    const checkCell = document.createElement('div');
+    checkCell.className = 'task-check-cell';
+    checkCell.append(checkbox);
     const body = document.createElement('div');
+    body.className = 'task-details';
     const title = document.createElement('div');
     title.className = 'task-title';
     title.textContent = entry.title;
-    if (checkbox.checked) title.style.textDecoration = 'line-through';
+    title.classList.toggle('is-completed', checkbox.checked);
     const meta = document.createElement('div');
     meta.className = 'task-meta';
-    meta.textContent = [entry.context, entry.date ? formatDate(entry.date) : 'No due date', entry.time, entry.type, entry.repeat]
+    meta.textContent = [entry.date ? formatDate(entry.date) : 'No due date', entry.time, entry.type, entry.repeat]
       .filter(Boolean)
       .join(' · ');
     body.append(title, meta);
-    row.append(checkbox, body);
-    const right = document.createElement('div');
-    right.className = 'task-right';
+    const context = document.createElement('span');
+    context.className = 'task-context-badge';
+    context.textContent = entry.context || 'Personal';
     const priority = document.createElement('span');
-    priority.className = entry.priority === 'High' ? 'pill red' : entry.priority === 'Medium' ? 'pill amber' : 'pill';
-    priority.textContent = entry.priority;
-    const status = document.createElement('div');
-    status.className = `${entry.isOverdue ? 'pill red' : 'tiny'} task-state`;
-    status.textContent = entry.isOverdue ? 'Overdue' : entry.status;
-    right.append(priority, status);
-    row.append(right);
-    checkbox.addEventListener('change', async () => {
-      const nextStatus = checkbox.checked ? 'Completed' : 'Pending';
-      if (!await updateEntry('tasks', entry.id, { status: nextStatus })) {
-        checkbox.checked = !checkbox.checked;
-        return;
-      }
-      document.querySelectorAll('.task[data-task-id]').forEach((taskRow) => {
-        if (taskRow.dataset.taskId !== entry.id) return;
-        const taskCheckbox = taskRow.querySelector('input[type="checkbox"]');
-        const taskStatus = taskRow.querySelector('.task-state');
-        const taskTitle = taskRow.querySelector('.task-title');
-        if (taskCheckbox) taskCheckbox.checked = nextStatus === 'Completed';
-        if (taskStatus) taskStatus.textContent = nextStatus;
-        if (taskTitle) taskTitle.style.textDecoration = nextStatus === 'Completed' ? 'line-through' : '';
-      });
-      updateSummary(entriesRef.current);
-      await loadPlanner();
-      notify(nextStatus === 'Completed' ? 'Responsibility completed.' : 'Responsibility reopened.');
+    priority.className = priorityClass(entry.priority);
+    priority.textContent = entry.priority || 'Medium';
+    const state = document.createElement('select');
+    state.className = `task-status-select ${statusClass(entry.status).replace('pill ', 'status-')}`;
+    state.setAttribute('aria-label', `Status for ${entry.title}`);
+    ['Pending', 'In Progress', 'Completed', 'On Hold', 'Cancelled'].forEach((value) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = value;
+      state.append(option);
     });
+    state.value = entry.status || 'Pending';
+    state.disabled = pendingTaskUpdates.current.has(entry.id);
+    const statusCell = document.createElement('div');
+    statusCell.className = 'task-status-cell';
+    statusCell.append(state);
+    if (entry.isOverdue) {
+      const overdue = document.createElement('span');
+      overdue.className = 'pill red task-overdue-badge';
+      overdue.textContent = 'Overdue';
+      statusCell.append(overdue);
+    }
     const actions = document.createElement('div');
-    actions.className = 'task-right';
-    actions.append(actionButton('Status', 'cycle-status', 'tasks', entry.id), actionButton('Edit', 'edit', 'tasks', entry.id), actionButton('Delete', 'delete', 'tasks', entry.id));
-    row.append(actions);
+    actions.className = 'task-grid-actions';
+    actions.append(actionButton('Edit', 'edit', 'tasks', entry.id), actionButton('Delete', 'delete', 'tasks', entry.id));
+    row.append(checkCell, body, context, priority, statusCell, actions);
+
+    checkbox.addEventListener('change', async (event) => {
+      const nextStatus = checkbox.checked ? 'Completed' : 'Pending';
+      await saveTaskStatus(entry.id, nextStatus, entry.status || 'Pending', event.currentTarget);
+    });
+    state.addEventListener('change', async (event) => {
+      await saveTaskStatus(entry.id, event.currentTarget.value, entry.status || 'Pending', event.currentTarget);
+    });
     return row;
+  }
+
+  async function saveTaskStatus(id, nextStatus, previousStatus, control) {
+    const persistedStatus = entriesRef.current.tasks.find((task) => task.id === id)?.status || previousStatus;
+    if (pendingTaskUpdates.current.has(id)) {
+      if (control.type === 'checkbox') control.checked = persistedStatus === 'Completed';
+      else control.value = persistedStatus;
+      return;
+    }
+    pendingTaskUpdates.current.add(id);
+    document.querySelectorAll('.task-grid-row[data-task-id]').forEach((row) => {
+      if (row.dataset.taskId !== id) return;
+      row.querySelectorAll('input[type="checkbox"], .task-status-select').forEach((item) => { item.disabled = true; });
+    });
+    const saved = await updateEntry('tasks', id, { status: nextStatus });
+    if (!saved) {
+      pendingTaskUpdates.current.delete(id);
+      syncTaskStatus(id, persistedStatus);
+      return;
+    }
+    syncTaskStatus(id, saved.status);
+    updateSummary(entriesRef.current);
+    renderDashboardTasks();
+    notify(`Responsibility marked ${saved.status.toLowerCase()}.`);
+    await loadPlanner();
+    pendingTaskUpdates.current.delete(id);
+    syncTaskStatus(id, saved.status);
+    await refreshTaskFilterIfActive();
+  }
+
+  function syncTaskStatus(id, status) {
+    document.querySelectorAll('.task-grid-row[data-task-id]').forEach((row) => {
+      if (row.dataset.taskId !== id) return;
+      const checkbox = row.querySelector('input[type="checkbox"]');
+      const select = row.querySelector('.task-status-select');
+      const title = row.querySelector('.task-title');
+      if (checkbox) {
+        checkbox.checked = status === 'Completed';
+        checkbox.disabled = pendingTaskUpdates.current.has(id);
+      }
+      if (select) {
+        select.value = status;
+        select.disabled = pendingTaskUpdates.current.has(id);
+        select.className = `task-status-select ${statusClass(status).replace('pill ', 'status-')}`;
+      }
+      title?.classList.toggle('is-completed', status === 'Completed');
+    });
   }
 
   function renderTask(entry) {
     const list = document.getElementById('responsibilityRows');
     removeEmpty(list);
     list?.append(createTaskRow(entry));
-    if (entry.date === todayString() && !['Completed', 'Cancelled'].includes(entry.status)) {
-      const dashboard = document.getElementById('dashboardTasks');
-      removeEmpty(dashboard);
-      dashboard?.append(createTaskRow(entry));
-    }
     appendCalendarItem(entry.title, entry.date, entry.context, 'Task');
     appendUpcomingItem(entry.title, entry.date, entry.context, 'Task');
+  }
+
+  function contextMatches(entry) {
+    return dashboardContextFilter.current === 'All' || (entry.context || 'Personal') === dashboardContextFilter.current;
+  }
+
+  function renderDashboardTasks() {
+    const dashboard = document.getElementById('dashboardTasks');
+    if (!dashboard) return;
+    dashboard.replaceChildren();
+    dashboard.classList.remove('empty');
+    const tasks = entriesRef.current.tasks.filter((entry) => (
+      entry.date === todayString()
+      && !['Completed', 'Cancelled'].includes(entry.status)
+      && contextMatches(entry)
+    ));
+    if (!tasks.length) {
+      dashboard.classList.add('empty');
+      dashboard.textContent = 'No responsibilities match this context for today.';
+      return;
+    }
+    tasks.forEach((entry) => dashboard.append(createTaskRow(entry)));
   }
 
   function renderBill(entry, includeCalendar = true) {
@@ -1131,7 +1493,7 @@ function App() {
         cell.append(title, context);
       } else if (index === 4) {
         const badge = document.createElement('span');
-        badge.className = statusClass(status);
+        badge.className = statusBadgeClass(status);
         badge.textContent = status;
         cell.append(badge);
       } else {
@@ -1234,7 +1596,7 @@ function App() {
       [entry.direction === 'Inbound' ? 'money-in' : 'money-out', formatMoney(entry.amount)],
       [null, entry.account],
       [null, formatDate(entry.date)],
-      [statusClass(entry.status), entry.status],
+      [statusBadgeClass(entry.status), entry.status],
     ];
     cells.forEach(([className, text]) => {
       const cell = document.createElement('td');
@@ -1269,22 +1631,26 @@ function App() {
 
   function updateSummary(entries = entriesRef.current) {
     const today = todayString();
-    const overdueTasks = entries.tasks.filter((entry) => !['Completed', 'Cancelled'].includes(entry.status) && entry.date && entry.date < today);
-    const overdueBills = entries.bills.filter((entry) => entry.status !== 'Paid' && entry.date < today);
+    const reportTasks = entries.tasks.filter(contextMatches);
+    const reportBills = entries.bills.filter(contextMatches);
+    const overdueTasks = reportTasks.filter((entry) => !['Completed', 'Cancelled'].includes(entry.status) && entry.date && entry.date < today);
+    const overdueBills = reportBills.filter((entry) => entry.status !== 'Paid' && entry.date < today);
     const overdueCount = overdueTasks.length + overdueBills.length;
-    const todayTasks = entries.tasks.filter((entry) => !['Completed', 'Cancelled'].includes(entry.status) && entry.date === today);
-    const completed = entries.tasks.filter((entry) => entry.status === 'Completed').length;
+    const todayTasks = reportTasks.filter((entry) => !['Completed', 'Cancelled'].includes(entry.status) && entry.date === today);
+    const completed = reportTasks.filter((entry) => entry.status === 'Completed').length;
     const pending = entries.tasks.filter((entry) => !['Completed', 'Cancelled'].includes(entry.status)).length;
     setText('todayCount', todayTasks.length.toString().padStart(2, '0'));
     setText('completedCount', completed.toString().padStart(2, '0'));
     setText('overdueCount', overdueCount.toString().padStart(2, '0'));
     setText('overdueLabel', overdueCount);
     setText('overdueMessage', overdueCount ? 'Some responsibilities need your attention.' : 'No overdue responsibilities.');
-    setText('billCount', entries.bills.filter((entry) => entry.status !== 'Paid').length.toString().padStart(2, '0'));
+    setText('billCount', reportBills.filter((entry) => entry.status !== 'Paid').length.toString().padStart(2, '0'));
     setText('createdCount', entries.tasks.length.toString().padStart(2, '0'));
     setText('progressCompletedCount', completed.toString().padStart(2, '0'));
     setText('pendingCount', pending.toString().padStart(2, '0'));
-    setText('progressOverdueCount', overdueCount.toString().padStart(2, '0'));
+    const allOverdueCount = entries.tasks.filter((entry) => !['Completed', 'Cancelled'].includes(entry.status) && entry.date && entry.date < today).length
+      + entries.bills.filter((entry) => entry.status !== 'Paid' && entry.date < today).length;
+    setText('progressOverdueCount', allOverdueCount.toString().padStart(2, '0'));
 
     const upcomingBills = entries.bills.filter((entry) => entry.status !== 'Paid' && entry.date >= today);
     setText('upcomingBillsTotal', formatMoneyTotals(upcomingBills));
@@ -1357,6 +1723,7 @@ function App() {
     entries.lists.forEach(renderList);
     entries.transactions.forEach(createMoneyRow);
     updateSummary(entries);
+    renderDashboardTasks();
     if (!entries.tasks.length) {
       for (const [id, message] of [
         ['responsibilityRows', 'No responsibilities yet. Add one using the button above.'],
@@ -1369,7 +1736,6 @@ function App() {
           container.textContent = message;
         }
       }
-      if (event.target.dataset.calendarFilter) renderCalendarRecords(calendarRecords.current);
     }
     if (!entries.bills.length) {
       const row = document.createElement('tr');
@@ -1424,7 +1790,7 @@ function App() {
     const newStatus = row.dataset.kind === 'Inbound' ? 'Received' : 'Paid';
     if (!await updateEntry('transactions', row.dataset.entryId, { status: newStatus })) return;
     const badge = document.createElement('span');
-    badge.className = 'pill green';
+    badge.className = 'pill green status-pill';
     badge.textContent = `${newStatus} (manual)`;
     row.cells[7].replaceChildren(badge);
     button.disabled = true;
@@ -1440,120 +1806,165 @@ function App() {
     const localType = resource === 'responsibilities' ? 'tasks' : resource === 'important_dates' ? 'dates' : resource;
     const cached = entriesRef.current[localType]?.find((item) => item.id === id);
     const item = cached || await api.get(endpoint, id);
-    let update;
+    let fields;
+    let submit;
     if (resource === 'tasks' || resource === 'responsibilities') {
-      const title = window.prompt('Responsibility title', item.title);
-      if (title === null) return;
-      const date = window.prompt('Due date (YYYY-MM-DD, blank for none)', item.date || '');
-      if (date === null) return;
-      const priority = window.prompt('Priority: Low, Medium or High', item.priority || 'Medium');
-      if (priority === null) return;
-      if (!['Low', 'Medium', 'High'].includes(priority)) return notify('Priority must be Low, Medium or High.');
-      update = { ...item, title: title.trim(), date, priority };
-      if (!await updateEntry('tasks', id, update)) return;
+      fields = [
+        { name: 'title', label: 'Responsibility title', value: item.title, required: true, maxLength: 200 },
+        { name: 'description', label: 'Description / notes', type: 'textarea', value: item.notes || '', maxLength: 5000 },
+        { name: 'context', label: 'Context', type: 'select', value: item.context || 'Personal', options: ['Personal', 'Home', 'Study', 'Work', 'Family'] },
+        { name: 'type', label: 'Responsibility type', type: 'select', value: item.type || 'Task', options: ['Task', 'Bill', 'Renewal', 'Event', 'Important date', 'Routine', 'Follow-up', 'List item'] },
+        { name: 'owner', label: 'Owner', value: item.owner || 'Me', maxLength: 120 },
+        { name: 'date', label: 'Due date', type: 'date', value: item.date || '' },
+        { name: 'time', label: 'Due time', type: 'time', value: item.time || '' },
+        { name: 'priority', label: 'Priority', type: 'select', value: item.priority || 'Medium', options: ['Low', 'Medium', 'High'] },
+        { name: 'status', label: 'Status', type: 'select', value: item.status || 'Pending', options: ['Pending', 'In Progress', 'Completed', 'On Hold', 'Cancelled'] },
+        { name: 'repeat', label: 'Repeat', type: 'select', value: item.repeat || 'Never', options: ['Never', 'Daily', 'Weekly', 'Monthly', 'Quarterly', 'Half-yearly', 'Yearly', 'Custom'] },
+        { name: 'reminder', label: 'Reminder', type: 'select', value: item.reminder || 'At due time', options: ['At due time', '5 minutes before', '15 minutes before', '1 hour before', '1 day before', '2 days before', '7 days before', 'Custom', 'No reminder'] },
+      ];
+      submit = async ({ title, description, context, type, owner, date, time, priority, status, repeat, reminder }) => {
+        if (!await updateEntry('tasks', id, {
+          ...item,
+          title: title.trim(),
+          notes: description.trim(),
+          context,
+          type,
+          owner: owner.trim(),
+          date,
+          time,
+          priority,
+          status,
+          repeat,
+          reminder,
+        })) throw new Error('Changes were not saved.');
+      };
     } else if (resource === 'bills') {
-      const title = window.prompt('Bill or renewal name', item.title);
-      if (title === null) return;
-      const amount = window.prompt('Amount', String(item.amount ?? '0'));
-      if (amount === null || !Number.isFinite(Number(amount)) || Number(amount) < 0) return notify('Enter a valid non-negative amount.');
-      const date = window.prompt('Due date (YYYY-MM-DD)', item.date || dateOnly(item.dueDate));
-      if (date === null) return;
-      if (!await updateEntry('bills', id, { ...item, title: title.trim(), amount: Number(amount), date })) return;
+      fields = [
+        { name: 'title', label: 'Bill or renewal name', value: item.title, required: true, maxLength: 200 },
+        { name: 'amount', label: 'Amount', type: 'number', value: item.amount ?? 0, required: true, min: 0, step: '0.01' },
+        { name: 'date', label: 'Due date', type: 'date', value: item.date || dateOnly(item.dueDate), required: true },
+      ];
+      submit = async ({ title, amount, date }) => {
+        if (!await updateEntry('bills', id, { ...item, title: title.trim(), amount: Number(amount), date })) throw new Error('Changes were not saved.');
+      };
     } else if (resource === 'dates' || resource === 'important_dates') {
-      const title = window.prompt('Important date title', item.title);
-      if (title === null) return;
-      const date = window.prompt('Date (YYYY-MM-DD)', item.date || dateOnly(item.date));
-      if (date === null) return;
-      if (!await updateEntry('dates', id, { ...item, title: title.trim(), date })) return;
+      fields = [
+        { name: 'title', label: 'Important date title', value: item.title, required: true, maxLength: 200 },
+        { name: 'date', label: 'Date', type: 'date', value: item.date || dateOnly(item.date), required: true },
+      ];
+      submit = async ({ title, date }) => {
+        if (!await updateEntry('dates', id, { ...item, title: title.trim(), date })) throw new Error('Changes were not saved.');
+      };
     } else if (resource === 'lists') {
-      const title = window.prompt('List name', item.title);
-      if (title === null) return;
       const currentItems = item.items.map((listItem) => `${listItem.completed ? '[x] ' : ''}${listItem.title}`).join('\n');
-      const editedItems = window.prompt('List items, one per line (prefix completed items with [x])', currentItems);
-      if (editedItems === null) return;
-      const oldItems = new Map(item.items.map((listItem) => [listItem.title, listItem.completed]));
-      const items = editedItems.split(/\r?\n/).map((text) => {
-        const completed = /^\s*\[x\]\s*/i.test(text);
-        const itemTitle = text.replace(/^\s*\[x\]\s*/i, '').trim();
-        return itemTitle ? { title: itemTitle, completed: oldItems.has(itemTitle) ? oldItems.get(itemTitle) : completed } : null;
-      }).filter(Boolean);
-      if (!await updateEntry('lists', id, { ...item, title: title.trim(), items })) return;
+      fields = [
+        { name: 'title', label: 'List name', value: item.title, required: true, maxLength: 200 },
+        { name: 'items', label: 'Items, one per line (prefix completed items with [x])', type: 'textarea', value: currentItems },
+      ];
+      submit = async ({ title, items: editedItems }) => {
+        const oldItems = new Map(item.items.map((listItem) => [listItem.title, listItem.completed]));
+        const items = editedItems.split(/\r?\n/).map((text) => {
+          const completed = /^\s*\[x\]\s*/i.test(text);
+          const itemTitle = text.replace(/^\s*\[x\]\s*/i, '').trim();
+          return itemTitle ? { title: itemTitle, completed: oldItems.has(itemTitle) ? oldItems.get(itemTitle) : completed } : null;
+        }).filter(Boolean);
+        if (!await updateEntry('lists', id, { ...item, title: title.trim(), items })) throw new Error('Changes were not saved.');
+      };
     } else if (resource === 'transactions') {
-      const party = window.prompt('Client, vendor or payee', item.party);
-      if (party === null) return;
-      const amount = window.prompt('Amount', String(item.amount));
-      if (amount === null || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return notify('Enter a valid amount greater than zero.');
-      const date = window.prompt('Expected receipt / payment date (YYYY-MM-DD)', item.date);
-      if (date === null) return;
-      if (!await updateEntry('transactions', id, { ...item, party: party.trim(), amount: Number(amount), date })) return;
+      fields = [
+        { name: 'party', label: 'Client, vendor or payee', value: item.party, required: true, maxLength: 200 },
+        { name: 'amount', label: 'Amount', type: 'number', value: item.amount, required: true, min: 0.01, step: '0.01' },
+        { name: 'date', label: 'Expected receipt / payment date', type: 'date', value: item.date, required: true },
+      ];
+      submit = async ({ party, amount, date }) => {
+        if (!await updateEntry('transactions', id, { ...item, party: party.trim(), amount: Number(amount), date })) throw new Error('Changes were not saved.');
+      };
     } else {
-      const name = window.prompt('Name', item.name);
-      if (name === null) return;
-      update = { name: name.trim() };
-      if (resource === 'businesses') {
-        update.company = item.company?._id || item.company;
-      }
+      fields = [{ name: 'name', label: 'Name', value: item.name, required: true, maxLength: 160 }];
+      if (resource === 'companies') fields.push({ name: 'legalName', label: 'Legal name', value: item.legalName || '', maxLength: 200 });
       if (resource === 'bank_accounts') {
-        update.institution = item.institution || '';
-        update.last4 = item.last4 || undefined;
+        fields.push({ name: 'institution', label: 'Institution', value: item.institution || '', maxLength: 160 });
+        fields.push({ name: 'last4', label: 'Last four digits', value: item.last4 || '', maxLength: 4, pattern: '[0-9]{4}' });
       }
-      await api.update(endpoint, id, update);
+      submit = async (values) => {
+        const update = { name: values.name.trim() };
+        if (resource === 'companies') update.legalName = values.legalName.trim();
+        if (resource === 'businesses') update.company = item.company?._id || item.company;
+        if (resource === 'bank_accounts') {
+          update.institution = values.institution.trim();
+          update.last4 = values.last4 || undefined;
+        }
+        await api.update(endpoint, id, update);
+      };
     }
-    await loadPlanner();
-    notify('Changes saved.');
+    openDialog({
+      title: 'Edit record',
+      fields,
+      submitLabel: 'Save changes',
+      onSubmit: async (values) => {
+        await submit(values);
+        notify('Changes saved.');
+        await loadPlanner();
+        if (resource === 'tasks' || resource === 'responsibilities') await refreshTaskFilterIfActive();
+      },
+    });
   }
 
   async function deleteRecord(resource, id) {
     const labels = { tasks: 'responsibility', responsibilities: 'responsibility', bills: 'bill', dates: 'important date', important_dates: 'important date', lists: 'list', transactions: 'transaction', companies: 'company', businesses: 'business', bank_accounts: 'bank account', family_groups: 'family group' };
-    if (!window.confirm(`Delete this ${labels[resource] || 'record'}? This cannot be undone.`)) return;
     const endpoint = resource === 'tasks' ? 'responsibilities' : resource === 'dates' ? 'important_dates' : resource;
-    await api.remove(endpoint, id);
-    await loadPlanner();
-    notify('Record deleted.');
+    openDialog({
+      title: `Delete ${labels[resource] || 'record'}?`,
+      message: 'This action cannot be undone.',
+      submitLabel: 'Delete',
+      destructive: true,
+      onSubmit: async () => {
+        await api.remove(endpoint, id);
+        notify('Record deleted.');
+        await loadPlanner();
+        if (resource === 'tasks' || resource === 'responsibilities') await refreshTaskFilterIfActive();
+      },
+    });
   }
 
   async function saveProfile() {
-    const photoWasSaved = Boolean(savedProfilePhotoRef.current);
-    const photoAction = photoActionRef.current;
+    const fullName = profileForm.fullName.trim();
+    const mobileNumber = profileForm.mobileNumber.trim();
+    if (!fullName || fullName.length > 120) throw new Error('Enter a name between 1 and 120 characters.');
+    if (mobileNumber.length > 40) throw new Error('Mobile number must be 40 characters or fewer.');
     const profile = await api.updateProfile({
-      name: document.getElementById('settingName').value.trim(),
-      email: document.getElementById('settingEmail').value.trim(),
-      mobile: document.getElementById('settingMobile').value.trim(),
-      timezone: document.getElementById('settingTimezone').value,
-      photoData: profilePhotoRef.current,
+      fullName,
+      mobileNumber,
+      timezone: profileForm.timezone,
+      profilePhoto: profileForm.profilePhoto,
     });
     applyProfile(profile);
-    const photoIsSaved = Boolean(profile.photoData);
-    setPhotoStatus(photoIsSaved ? 'Profile photo saved.' : photoWasSaved || photoAction === 'removed' ? 'Profile photo removed.' : '');
-    notify(photoIsSaved ? 'Profile and photo saved.' : photoWasSaved || photoAction === 'removed' ? 'Profile saved and photo removed.' : 'Profile saved.');
+    setPhotoStatus(profileForm.profilePhoto ? 'Profile photo saved.' : '');
+    notify('Profile updated successfully.');
+    navigate('/profile');
   }
 
-  async function removeProfilePhoto(button) {
-    if (button.disabled) return;
-    button.disabled = true;
-    setPhotoStatus('Removing profile photo…');
+  async function handleProfileSubmit(event) {
+    event.preventDefault();
     try {
-      const profile = await api.updateProfile({ photoData: '' });
-      if (!Object.prototype.hasOwnProperty.call(profile, 'photoData')) {
-        throw new Error('The server did not confirm the removal. Restart the backend and try again.');
-      }
-      if (profile.photoData) {
-        throw new Error('The server still has a profile photo. Restart the backend and try again.');
-      }
-      profilePhotoRef.current = '';
-      savedProfilePhotoRef.current = '';
-      photoActionRef.current = 'removed';
-      updateProfileDisplay(document.getElementById('settingName')?.value, '');
-      const input = document.getElementById('settingPhoto');
-      if (input) input.value = '';
-      setPhotoStatus('Profile photo removed.');
-      notify('Profile photo removed.');
+      await saveProfile();
     } catch (error) {
-      setPhotoStatus(`Unable to remove profile photo: ${error.message}`);
-      notify(`Unable to remove profile photo: ${error.message}`);
-    } finally {
-      button.disabled = false;
+      console.error('Unable to update profile.', error);
+      notify(error.name === 'ApiConnectionError'
+        ? `Unable to connect to the planner API: ${error.message}`
+        : `Unable to update profile: ${error.message}`);
     }
+  }
+
+  function removeProfilePhoto() {
+    setProfileForm((previous) => ({ ...previous, profilePhoto: '' }));
+    updateProfileDisplay(profileForm.fullName, '');
+    setPhotoStatus('Profile photo removed. Save your profile to apply this change.');
+  }
+
+  function cancelProfileEdit() {
+    if (profileData) applyProfile(profileData);
+    navigate('/profile');
   }
 
   async function saveSettings(values) {
@@ -1567,16 +1978,76 @@ function App() {
   async function handleAction(button) {
     const action = button.dataset.action;
     if (action === 'logout') {
-      sessionStorage.removeItem('smart-life-planner.demo-session');
+      await api.auth.logout();
       initialized.current = false;
+      dashboardContextFilter.current = 'All';
+      entriesRef.current = emptyEntries();
+      setProfileData(null);
+      setProfileForm({ fullName: '', email: '', mobileNumber: '', profilePhoto: '', timezone: 'Asia/Kolkata' });
+      setProfilePhotoStatus('');
+      setSettingsFormMount(null);
+      setUser(null);
       setLoggedIn(false);
+      navigate('/login', { replace: true });
+      return;
+    }
+    if (action === 'toggle-profile-menu') {
+      const menu = document.getElementById('profileDropdown');
+      const open = menu?.classList.toggle('is-open');
+      button.closest('.profile-menu')?.classList.toggle('is-open', Boolean(open));
+      button.setAttribute('aria-expanded', String(Boolean(open)));
+      return;
+    }
+    if (action === 'view-profile') {
+      closeProfileMenu();
+      navigate('/profile');
+      return;
+    }
+    if (action === 'edit-profile' || action === 'open-settings') {
+      closeProfileMenu();
+      if (location.pathname === '/settings') showPage('settings');
+      else navigate('/settings');
       return;
     }
     if (action === 'demo-password-info') {
-      return notify('The demonstration login has no account password. Login credentials are not stored or sent to the server.');
+      openDialog({
+        title: 'Change password',
+        fields: [
+          { name: 'currentPassword', label: 'Current password', type: 'password', required: true },
+          { name: 'password', label: 'New password', type: 'password', required: true, minLength: 8, maxLength: 128 },
+          { name: 'confirmPassword', label: 'Confirm new password', type: 'password', required: true, minLength: 8, maxLength: 128 },
+        ],
+        submitLabel: 'Change password',
+        onSubmit: async ({ currentPassword, password, confirmPassword }) => {
+          if (password !== confirmPassword) throw new Error('The passwords do not match.');
+          await api.auth.changePassword(currentPassword, password);
+          notify('Password changed successfully.');
+        },
+      });
+      return;
     }
     if (action === 'demo-delete-info') {
-      return notify('No server account or login credentials exist in this demonstration; planner data has not been deleted.');
+      openDialog({
+        title: 'Delete account',
+        message: 'This permanently deletes your account and all planner records belonging to it.',
+        fields: [{ name: 'currentPassword', label: 'Confirm with your password', type: 'password', required: true }],
+        submitLabel: 'Delete account',
+        destructive: true,
+        onSubmit: async ({ currentPassword }) => {
+          await api.auth.deleteAccount(currentPassword);
+          dashboardContextFilter.current = 'All';
+          setProfileData(null);
+          setProfileForm({ fullName: '', email: '', mobileNumber: '', profilePhoto: '', timezone: 'Asia/Kolkata' });
+          setProfilePhotoStatus('');
+          setSettingsFormMount(null);
+          setUser(null);
+          setLoggedIn(false);
+          initialized.current = false;
+          entriesRef.current = emptyEntries();
+          navigate('/login', { replace: true });
+        },
+      });
+      return;
     }
     if (action === 'go-family') {
       showPage('family');
@@ -1587,8 +2058,9 @@ function App() {
       return;
     }
     if (action === 'export-data') {
-      const collections = ['profiles', 'responsibilities', 'categories', 'bills', 'companies', 'businesses', 'bank_accounts', 'transactions', 'important_dates', 'lists', 'reminders', 'notifications', 'activity_history', 'weekly_reviews', 'family_groups', 'settings'];
+      const collections = ['responsibilities', 'categories', 'bills', 'companies', 'businesses', 'bank_accounts', 'transactions', 'important_dates', 'lists', 'reminders', 'notifications', 'activity_history', 'weekly_reviews', 'family_groups', 'settings'];
       const records = await Promise.all(collections.map(async (collection) => [collection, await api.list(collection)]));
+      records.push(['profile', await api.profile()]);
       const blob = new Blob([JSON.stringify(Object.fromEntries(records), null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
@@ -1598,7 +2070,6 @@ function App() {
       URL.revokeObjectURL(url);
       return notify('Your planner data export was downloaded.');
     }
-    if (action === 'save-profile') return saveProfile();
     if (action === 'save-settings') {
       return saveSettings({
         language: document.getElementById('settingLanguage').value,
@@ -1644,22 +2115,36 @@ function App() {
       return notify('Weekly review saved.');
     }
     if (action === 'create-family-group') {
-      const name = window.prompt('Family group name');
-      if (!name?.trim()) return;
-      await api.create('family_groups', { name: name.trim(), members: [] });
-      await loadPlanner();
-      return notify('Family group created for this local demonstration.');
+      openDialog({
+        title: 'Create family group',
+        fields: [{ name: 'name', label: 'Group name', required: true, maxLength: 160 }],
+        submitLabel: 'Create group',
+        onSubmit: async ({ name }) => {
+          await api.create('family_groups', { name: name.trim(), members: [] });
+          await loadPlanner();
+          notify('Family group created for this local demonstration.');
+        },
+      });
+      return;
     }
     if (action === 'add-family-member') {
-      const name = window.prompt('Member name');
-      if (!name?.trim()) return;
-      const email = window.prompt('Member email (optional)', '') || '';
-      const permission = window.prompt('Permission: View or Edit', 'View');
-      if (!['View', 'Edit'].includes(permission)) return notify('Permission must be View or Edit.');
-      const group = await api.get('family_groups', button.dataset.entryId);
-      await api.update('family_groups', group._id, { members: [...group.members, { name: name.trim(), email, permission }] });
-      await loadPlanner();
-      return notify('Family member added.');
+      const groupId = button.dataset.entryId;
+      openDialog({
+        title: 'Add family member',
+        fields: [
+          { name: 'name', label: 'Member name', required: true, maxLength: 120 },
+          { name: 'email', label: 'Member email (optional)', type: 'email', maxLength: 254 },
+          { name: 'permission', label: 'Permission', type: 'select', value: 'View', options: ['View', 'Edit'] },
+        ],
+        submitLabel: 'Add member',
+        onSubmit: async ({ name, email, permission }) => {
+          const group = await api.get('family_groups', groupId);
+          await api.update('family_groups', group._id, { members: [...group.members, { name: name.trim(), email, permission }] });
+          await loadPlanner();
+          notify('Family member added.');
+        },
+      });
+      return;
     }
     if (action === 'change-family-permission' || action === 'remove-family-member') {
       const family = await api.get('family_groups', button.dataset.entryId);
@@ -1667,28 +2152,36 @@ function App() {
       if (!Number.isInteger(index) || !family.members[index]) return;
       const members = [...family.members];
       if (action === 'remove-family-member') {
-        if (!window.confirm(`Remove ${members[index].name} from this local family group?`)) return;
-        members.splice(index, 1);
+        openDialog({
+          title: `Remove ${members[index].name}?`,
+          message: 'This member will be removed from the local family group.',
+          submitLabel: 'Remove member',
+          destructive: true,
+          onSubmit: async () => {
+            members.splice(index, 1);
+            await api.update('family_groups', family._id, { members });
+            await loadPlanner();
+            notify('Member removed.');
+          },
+        });
+        return;
       } else {
-        const permission = window.prompt('Permission: View or Edit', members[index].permission);
-        if (!['View', 'Edit'].includes(permission)) return notify('Permission must be View or Edit.');
-        members[index] = { ...members[index], permission };
+        openDialog({
+          title: `Update ${members[index].name}`,
+          fields: [{ name: 'permission', label: 'Permission', type: 'select', value: members[index].permission, options: ['View', 'Edit'] }],
+          submitLabel: 'Save permission',
+          onSubmit: async ({ permission }) => {
+            members[index] = { ...members[index], permission };
+            await api.update('family_groups', family._id, { members });
+            await loadPlanner();
+            notify('Member permission updated.');
+          },
+        });
+        return;
       }
-      await api.update('family_groups', family._id, { members });
-      await loadPlanner();
-      return notify(action === 'remove-family-member' ? 'Member removed.' : 'Member permission updated.');
     }
     if (action === 'edit') return editRecord(button.dataset.resource, button.dataset.entryId);
     if (action === 'delete') return deleteRecord(button.dataset.resource, button.dataset.entryId);
-    if (action === 'cycle-status') {
-      const task = entriesRef.current.tasks.find((item) => item.id === button.dataset.entryId);
-      if (!task) return;
-      const statuses = ['Pending', 'In Progress', 'Completed', 'Cancelled'];
-      const nextStatus = statuses[(statuses.indexOf(task.status) + 1) % statuses.length];
-      if (!await updateEntry('tasks', task.id, { status: nextStatus })) return;
-      await loadPlanner();
-      return notify(`Responsibility status changed to ${nextStatus}.`);
-    }
     if (action === 'mark-bill-paid') {
       if (!await updateEntry('bills', button.dataset.entryId, { status: 'Paid' })) return;
       await loadPlanner();
@@ -1700,11 +2193,39 @@ function App() {
 
   async function handleClick(event) {
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
+    const app = target.closest('.app');
+    if (app?.classList.contains('sidebar-open') && !target.closest('.sidebar') && !target.closest('.sidebar-toggle')) {
+      app.classList.remove('sidebar-open');
+      const toggle = app.querySelector('.sidebar-toggle');
+      toggle?.setAttribute('aria-expanded', 'false');
+    }
+    if (!target.closest('.profile-menu')) {
+      closeProfileMenu();
+    }
     const button = target.closest('button');
     if (!button) return;
-    if (button.closest('.profile-photo-preview-row') && button.textContent.trim() === 'Remove photo') {
-      event.preventDefault();
-      await removeProfilePhoto(button);
+    if (button.dataset.dashboardContext) {
+      dashboardContextFilter.current = button.dataset.dashboardContext;
+      document.querySelectorAll('.dashboard-context-filters [data-dashboard-context]').forEach((filter) => {
+        filter.classList.toggle('selected', filter === button);
+      });
+      updateSummary(entriesRef.current);
+      renderDashboardTasks();
+      renderUpcomingRecords();
+      return;
+    }
+    if (button.dataset.action === 'toggle-sidebar') {
+      if (!app) return;
+      const isMobile = window.matchMedia('(max-width: 900px)').matches;
+      const isExpanded = isMobile
+        ? app.classList.toggle('sidebar-open')
+        : app.classList.toggle('sidebar-collapsed') === false;
+      button.setAttribute('aria-expanded', String(isExpanded));
+      const label = isMobile
+        ? (isExpanded ? 'Close navigation' : 'Open navigation')
+        : (isExpanded ? 'Collapse sidebar' : 'Expand sidebar');
+      button.setAttribute('aria-label', label);
+      button.title = label;
       return;
     }
     if (button.dataset.action) {
@@ -1726,11 +2247,15 @@ function App() {
       return;
     }
     if (button.dataset.scrollTo) {
-      document.getElementById(button.dataset.scrollTo)?.scrollIntoView({ behavior: 'smooth' });
+      const destination = document.getElementById(button.dataset.scrollTo);
+      destination?.scrollIntoView({ behavior: 'smooth' });
+      if (destination instanceof HTMLTextAreaElement || destination instanceof HTMLInputElement) destination.focus();
       return;
     }
     if (button.dataset.page) {
       showPage(button.dataset.page);
+      app?.classList.remove('sidebar-open');
+      app?.querySelector('.sidebar-toggle')?.setAttribute('aria-expanded', 'false');
       return;
     }
 
@@ -1808,6 +2333,15 @@ function App() {
     } else container.classList.remove('empty');
   }
 
+  async function refreshTaskFilterIfActive() {
+    if (!document.getElementById('tasks')?.classList.contains('active')) return;
+    try {
+      await loadTasksFiltered();
+    } catch (error) {
+      notify(`The task was updated, but the filtered list could not refresh: ${error.message}`);
+    }
+  }
+
   async function loadCurrentCalendar() {
     const selection = calendarSelection.current;
     let start;
@@ -1834,6 +2368,7 @@ function App() {
   }
 
   function handleChange(event) {
+    if (event.target.dataset.calendarFilter) renderCalendarRecords(calendarRecords.current);
     if (['responsibilityContext', 'responsibilityType', 'responsibilitySort'].includes(event.target.id)) {
       loadTasksFiltered().catch((error) => notify(`Unable to filter responsibilities: ${error.message}`));
     }
@@ -1972,33 +2507,256 @@ function App() {
     }
   }
 
+  async function completeLogin(signedInUser) {
+    try {
+      const currentUser = signedInUser || (await api.auth.me()).user;
+      dashboardContextFilter.current = 'All';
+      entriesRef.current = emptyEntries();
+      setProfileData(null);
+      setProfileForm({ fullName: '', email: '', mobileNumber: '', profilePhoto: '', timezone: 'Asia/Kolkata' });
+      setProfilePhotoStatus('');
+      setSettingsFormMount(null);
+      setUser(currentUser);
+      setLoggedIn(true);
+      initialized.current = false;
+      navigate('/', { replace: true });
+    } catch (error) {
+      notify(`Unable to restore the account session: ${error.message}`);
+    }
+  }
+
+  const informationPaths = ['/help', '/contact', '/terms', '/privacy'];
+  if (informationPaths.includes(location.pathname)) return <InfoPages path={location.pathname} />;
+  if (authLoading) {
+    return <main className="session-loading">Connecting to your planner…</main>;
+  }
   if (!loggedIn) {
-    return <Login onLogin={() => setLoggedIn(true)} />;
+    return <Login onLogin={completeLogin} />;
+  }
+  if (location.pathname === '/profile') {
+    return (
+      <ProfilePage
+        profile={profileData}
+        user={user}
+        feedback={feedback}
+        onEdit={() => navigate('/settings')}
+        onDashboard={() => navigate('/')}
+      />
+    );
   }
 
   return (
     <>
       <style>{`${wireframeStyles}
-        .planner-feedback{position:fixed;z-index:1000;right:20px;top:20px;max-width:min(420px,calc(100vw - 40px));padding:13px 16px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);box-shadow:0 10px 28px #1720331a;font-size:13px}
+        :root{--ink:var(--text-color);--muted:var(--secondary-text);--line:var(--glass-line);--bg:var(--page-background);--surface:var(--glass-background);--brand:var(--primary);--brand-soft:var(--glass-accent-soft);--green:#18724f;--amber:#96530a;--red:#b42318}
+        body{background:linear-gradient(135deg,#F8FAFC 0%,#EFF6FF 50%,#E0E7FF 100%);background-attachment:fixed;color:var(--text-color)}
+        .planner-app-root{position:relative;isolation:isolate;min-height:100vh}
+        .planner-app-content{position:relative;z-index:1}
+        .app{transition:grid-template-columns .22s ease}
+        .sidebar{background:linear-gradient(160deg,rgba(15,23,42,.97),rgba(17,35,65,.94));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-color:rgba(191,219,254,.18);color:#f8fafc;box-shadow:8px 0 30px rgba(15,23,42,.16)}
+        .sidebar .brand{color:#fff}.sidebar .tagline,.sidebar .nav-label{color:#bfdbfe}
+        .sidebar .nav-label{opacity:.72}
+        .sidebar .nav button{color:#dbeafe;transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+        .sidebar .nav button:hover,.sidebar .nav button.active{background:rgba(37,99,235,.26);color:#bfdbfe}
+        .nav .ico{color:#93c5fd}
+        .topbar,.mobile-nav{background:rgba(255,255,255,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-color:var(--glass-border)}
+        .topbar{box-shadow:0 8px 28px rgba(30,58,138,.08)}
+        .card,.feature,.flow-step{background:rgba(255,255,255,.76);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-color:var(--glass-border);box-shadow:0 14px 36px rgba(30,58,138,.09);transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease}
+        .card:hover,.feature:hover{box-shadow:0 18px 42px rgba(30,58,138,.13)}
+        .btn,.context,.tab,.field input,.field select,.field textarea,.search{background:rgba(255,255,255,.78);border-color:var(--glass-line)}
+        .btn.primary{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-color:var(--primary-hover);color:#fff;box-shadow:0 7px 18px rgba(37,99,235,.2)}
+        .btn.primary:hover{background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 9px 22px rgba(37,99,235,.26)}
+        .page-head h1,.card h2,.card h3{color:var(--heading-color)}
+        .planner-feedback{position:fixed;z-index:1000;right:20px;top:20px;max-width:min(420px,calc(100vw - 40px));padding:13px 16px;border:1px solid var(--glass-border);border-radius:13px;background:rgba(255,255,255,.9);backdrop-filter:blur(18px);color:var(--ink);box-shadow:var(--glass-shadow);font-size:13px}
+        .session-loading{min-height:100vh;display:grid;place-items:center;background:var(--page-background);color:var(--primary-hover);font:650 16px Inter,system-ui,sans-serif}
+        .planner-dialog-backdrop{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(15,23,42,.62);backdrop-filter:blur(8px)}
+        .planner-dialog{width:min(100%,480px);max-height:min(90vh,760px);overflow:auto;padding:24px;border:1px solid var(--glass-border);border-radius:20px;background:rgba(255,255,255,.94);box-shadow:0 28px 90px rgba(15,23,42,.24)}
+        .planner-dialog h2{margin:0 0 8px;font-size:21px}.planner-dialog-message{margin:0 0 16px;color:#52627b;line-height:1.55;overflow-wrap:anywhere}
+        .planner-dialog .field{margin:14px 0}.planner-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+        .planner-dialog .btn-danger{background:#b42318;color:#fff;border-color:#b42318}
+        .planner-dialog-error{color:#b42318;font-size:13px;margin:12px 0 0}
+        .settings a{color:var(--brand)}
         #businessManagement .task-right{flex-direction:row;gap:5px}
         #weeklyCompletion progress{width:min(120px,24vw);accent-color:var(--brand)}
-        .profile-identity{display:flex;align-items:center;gap:8px;max-width:210px;padding:4px 9px 4px 4px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
-        .profile-identity-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .profile-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:750}
+        .profile-identity{display:flex;align-items:center;gap:8px;min-width:0;max-width:210px;padding:4px 9px 4px 4px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+        .profile-menu{position:relative;display:flex;align-items:center}
+        .profile-menu-arrow{width:16px;height:16px;flex:0 0 16px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:transform .2s ease}
+        .profile-menu.is-open .profile-menu-arrow{transform:rotate(180deg)}
+        .profile-dropdown{position:absolute;top:calc(100% + 12px);right:0;z-index:30;width:260px;display:grid;gap:5px;padding:13px;border:1px solid rgba(255,255,255,.88);border-radius:16px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--glass-shadow);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s}
+        .profile-dropdown.is-open{opacity:1;visibility:visible}
+        .profile-dropdown strong,.profile-dropdown small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px}
+        .profile-dropdown small{color:var(--muted);font-size:12px}
+        .profile-dropdown-divider{height:1px;margin:6px 0;background:#dfe6f1}
+        .profile-dropdown button{border:0;border-radius:9px;padding:10px 9px;background:transparent;color:var(--ink);text-align:left;font:inherit;font-size:13px}
+        .profile-dropdown button:hover{background:#eaf0ff;color:var(--brand)}
+        .profile-photo-preview-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:12px}
+        .profile-photo-controls{display:flex;gap:8px;flex-wrap:wrap}
+        .profile-settings-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+        .profile-photo-preview-row [hidden],.profile-photo-controls [hidden]{display:none!important}
+        .profile-photo-preview-row .profile-avatar{border:3px solid #ffffffd9;box-shadow:0 8px 20px #2943651a}
+        .profile-identity-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .profile-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--brand-soft);color:var(--primary-hover);font-size:12px;font-weight:750}
         .profile-avatar img{width:100%;height:100%;object-fit:cover}
         .profile-avatar-large{width:56px;height:56px;flex-basis:56px;font-size:16px}
         .profile-photo-preview-row{display:flex;align-items:center;gap:12px;margin-top:8px}
-        @media(max-width:560px){.profile-identity{max-width:42px;padding:4px}.profile-identity-name{display:none}.profile-avatar{width:32px;height:32px;flex-basis:32px}.top-actions{gap:6px}}
+        .topbar-leading{display:flex;align-items:center;gap:12px;min-width:0}
+        .sidebar-toggle{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--glass-line);border-radius:11px;background:rgba(255,255,255,.72);color:var(--primary-hover);font-size:18px}
+        .sidebar-toggle:hover{background:var(--glass-accent-soft)}
+        .app.sidebar-collapsed{grid-template-columns:78px minmax(0,1fr)}
+        .app.sidebar-collapsed .sidebar{width:100%;padding-right:9px;padding-left:9px}
+        .app.sidebar-collapsed .sidebar .brand{height:30px;font-size:0;text-align:center}
+        .app.sidebar-collapsed .sidebar .brand::before{content:'✦';font-size:23px}
+        .app.sidebar-collapsed .sidebar .tagline,.app.sidebar-collapsed .sidebar .nav-label,.app.sidebar-collapsed .sidebar .nav-text,.app.sidebar-collapsed .sidebar .nav small{display:none}
+        .app.sidebar-collapsed .sidebar .nav button{justify-content:center;padding-right:8px;padding-left:8px}
+        .app.sidebar-collapsed .sidebar .nav .ico{width:auto;font-size:18px}
+        @media(max-width:900px){.topbar{padding:0 12px}.top-actions{gap:6px}.profile-identity{max-width:180px}}
+        @media(max-width:560px){.profile-identity{max-width:42px;padding:4px}.profile-identity-name,.profile-menu-arrow{display:none}.profile-avatar{width:32px;height:32px;flex-basis:32px}.top-actions{gap:6px}.profile-dropdown{right:0;width:min(260px,calc(100vw - 28px))}.profile-photo-controls{width:100%}}
+        .planner-app-root{height:100vh;min-height:0;overflow:hidden}
+        .planner-app-content{height:100%;min-height:0}
+        .planner-app-content .app{width:100%;max-width:none;height:100%;min-height:0;margin:0;grid-template-columns:260px minmax(0,1fr);overflow:hidden}
+        .planner-app-content .app.sidebar-collapsed{grid-template-columns:78px minmax(0,1fr)}
+        .planner-app-content .sidebar{width:260px;min-width:0;height:100%;max-height:100vh;position:sticky;top:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(191,219,254,.35) transparent}
+        .planner-app-content .sidebar::-webkit-scrollbar{width:5px}
+        .planner-app-content .sidebar::-webkit-scrollbar-track{background:transparent}
+        .planner-app-content .sidebar::-webkit-scrollbar-thumb{border-radius:8px;background:rgba(191,219,254,.35)}
+        .planner-app-content .sidebar .nav button{min-height:42px;margin:2px 0}
+        .planner-app-content .main{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;height:100%;overflow:hidden}
+        .planner-app-content .topbar{position:sticky;top:0;min-width:0;width:100%;height:72px;padding:0 24px}
+        .planner-app-content .topbar-leading{flex:1;min-width:0}
+        .planner-app-content .topbar-title-block{min-width:0}
+        .planner-app-content .topbar-title-block>b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .planner-app-content .top-actions{flex:0 0 auto;gap:8px}
+        .planner-app-content .top-actions>.btn{height:42px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+        .planner-app-content .profile-identity{height:42px}
+        .planner-app-content .content{width:100%;max-width:none;min-width:0;min-height:0;margin:0;padding:24px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+        .planner-app-content .page-head{align-items:center}
+        .planner-app-content .financial-planner-card{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:18px;padding:20px}
+        .planner-app-content .financial-planner-copy{min-width:0}
+        .planner-app-content .financial-planner-copy h2{margin:4px 0 6px}
+        .planner-app-content .financial-planner-copy p{margin:0}
+        .planner-app-content .financial-planner-card>.btn{flex:0 0 auto}
+        .planner-app-content #add .grid.two{align-items:start}
+        .planner-app-content #add .stack{align-content:start;gap:16px}
+        .planner-app-content .capture-options-card,.planner-app-content .quick-tip-card{height:auto;min-height:0;padding:20px;align-self:start}
+        .planner-app-content .capture-options{display:grid;gap:7px;margin-top:18px}
+        .planner-app-content .capture-options h3{margin:0 0 3px;color:var(--heading-color)}
+        .planner-app-content .capture-option{width:100%;min-height:44px;display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--glass-line);border-radius:10px;background:rgba(255,255,255,.66);color:var(--text-color);text-align:left}
+        .planner-app-content .capture-option:not(:disabled):hover{background:#dbeafe;border-color:var(--primary-light)}
+        .planner-app-content .capture-option:disabled{opacity:.62;cursor:not-allowed}
+        .planner-app-content .capture-option-icon{width:24px;display:grid;place-items:center;color:var(--primary);font-size:17px}
+        .planner-app-content .capture-option-label{min-width:0}
+        .planner-app-content .capture-option .pill,.planner-app-content .capture-suggestion .pill{white-space:nowrap}
+        .planner-app-content .capture-suggestion{display:inline-flex;align-items:center;gap:8px}
+        .planner-app-content .capture-suggestion:disabled{opacity:.65;cursor:not-allowed}
+        .planner-app-content .quick-tip-card h3{margin:0 0 8px;color:var(--heading-color)}
+        .planner-app-content .quick-tip-card p{margin:0;line-height:1.55}
+        .planner-app-content .stats{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(120px,auto)}
+        .planner-app-content .stats>.card{height:100%}
+        .planner-app-content .context.selected,.planner-app-content .tab.active{border-color:var(--primary);background:#dbeafe;color:var(--primary)}
+        .planner-app-content .btn:hover,.planner-app-content .context:hover,.planner-app-content .tab:hover{border-color:var(--primary-light)}
+        .planner-app-content .field input:focus,.planner-app-content .field select:focus,.planner-app-content .field textarea:focus,.planner-app-content .search:focus{border-color:var(--primary-light)}
+        .planner-app-content button:focus-visible,.planner-app-content .btn:focus-visible,.planner-app-content .task-status-select:focus-visible{outline-color:var(--primary-light)}
+        @media(max-width:1100px){.planner-app-content .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:900px){
+          .planner-app-content .app{grid-template-columns:minmax(0,1fr)}
+          .planner-app-content .app.sidebar-collapsed{grid-template-columns:minmax(0,1fr)}
+          .planner-app-content .sidebar{display:block;position:fixed;inset:0 auto 0 0;z-index:30;width:min(260px,86vw);height:100dvh;max-height:100dvh;transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 32px rgba(15,23,42,.24)}
+          .planner-app-content .app.sidebar-open .sidebar{transform:translateX(0)}
+          .planner-app-content .app.sidebar-open::before{position:fixed;inset:0;z-index:20;background:rgba(15,23,42,.42);content:''}
+          .planner-app-content .sidebar-toggle{display:grid;flex:0 0 38px}
+          .planner-app-content .main{grid-column:1;grid-row:1}
+          .planner-app-content .topbar{height:68px;padding:0 18px}
+          .planner-app-content .content{padding:22px 18px calc(88px + env(safe-area-inset-bottom))}
+          .planner-app-content .mobile-nav{z-index:15}
+        }
+        @media(max-width:560px){
+          .planner-app-content .topbar{height:60px;padding:0 12px}
+          .planner-app-content .topbar .top-sub{display:none}
+          .planner-app-content .topbar-leading{gap:8px}
+          .planner-app-content .topbar-title-block{font-size:13px}
+          .planner-app-content .top-actions{gap:5px}
+          .planner-app-content .top-actions>.btn{height:38px;padding:7px 9px;font-size:12px}
+          .planner-app-content .top-actions>.notification-button{width:38px;padding:0;font-size:0}
+          .planner-app-content .top-actions>.notification-button::before{content:'♧';font-size:17px}
+          .planner-app-content .profile-identity{width:38px;height:38px;max-width:38px;padding:3px}
+          .planner-app-content .profile-avatar{width:30px;height:30px;flex-basis:30px}
+          .planner-app-content .content{padding:18px 14px calc(88px + env(safe-area-inset-bottom))}
+          .planner-app-content .stats{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto}
+          .planner-app-content .two,.planner-app-content .three,.planner-app-content .feature-grid,.planner-app-content .form-grid{grid-template-columns:minmax(0,1fr)}
+          .planner-app-content .full{grid-column:auto}
+          .planner-app-content .page-head{align-items:center}
+          .planner-app-content .page-head h1{font-size:22px}
+          .planner-app-content .page-head .btn{flex:0 0 auto}
+          .planner-app-content .financial-planner-card{align-items:stretch;flex-direction:column;gap:12px}
+          .planner-app-content .financial-planner-card>.btn{align-self:flex-start}
+        }
       `}</style>
-      {feedback && <div className="planner-feedback" role="status">{feedback}</div>}
-      <div
-        data-active-page={activePage}
-        onClick={handleClick}
-        onInput={handleInput}
-        onChange={handleChange}
-        onSubmit={handleSubmit}
-        dangerouslySetInnerHTML={{ __html: appMarkup }}
-      />
+      <div className="planner-app-root">
+        {feedback && <div className="planner-feedback" role="status">{feedback}</div>}
+        <div
+          className="planner-app-content"
+          data-active-page={activePage}
+          onClick={handleClick}
+          onInput={handleInput}
+          onChange={handleChange}
+          onSubmit={handleSubmit}
+          dangerouslySetInnerHTML={{ __html: appMarkup }}
+        />
+      </div>
+      {settingsFormMount && createPortal(
+        <ProfileSettingsForm
+          profile={profileForm}
+          photoStatus={profilePhotoStatus}
+          photoInputRef={profilePhotoInputRef}
+          onChange={(field, value) => setProfileForm((previous) => ({ ...previous, [field]: value }))}
+          onPhotoSelect={selectProfilePhoto}
+          onPhotoRemove={removeProfilePhoto}
+          onSubmit={handleProfileSubmit}
+          onCancel={cancelProfileEdit}
+        />,
+        settingsFormMount,
+      )}
+      {dialog && (
+        <div className="planner-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setDialog(null); }}>
+          <section className="planner-dialog" role="dialog" aria-modal="true" aria-labelledby="plannerDialogTitle">
+            <h2 id="plannerDialogTitle">{dialog.title}</h2>
+            {dialog.message && <p className="planner-dialog-message">{dialog.message}</p>}
+            <form onSubmit={submitDialog}>
+              {dialog.fields?.map((field) => (
+                <label className="field" key={field.name}>
+                  <span>{field.label}</span>
+                  {field.type === 'select' ? (
+                    <select name={field.name} defaultValue={field.value} required={field.required !== false}>
+                      {field.options.map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select>
+                  ) : field.type === 'textarea' ? (
+                    <textarea name={field.name} defaultValue={field.value} required={field.required} maxLength={field.maxLength} rows={6} />
+                  ) : (
+                    <input
+                      name={field.name}
+                      type={field.type || 'text'}
+                      defaultValue={field.value}
+                      required={field.required}
+                      min={field.min}
+                      max={field.max}
+                      minLength={field.minLength}
+                      maxLength={field.maxLength}
+                      step={field.step}
+                      pattern={field.pattern}
+                      autoComplete={field.type === 'password' ? 'current-password' : undefined}
+                    />
+                  )}
+                </label>
+              ))}
+              {dialogError && <p className="planner-dialog-error" role="alert">{dialogError}</p>}
+              <div className="planner-dialog-actions">
+                <button className="btn" type="button" onClick={() => setDialog(null)}>Cancel</button>
+                <button className={`btn${dialog.destructive ? ' btn-danger' : ' primary'}`} type="submit">{dialog.submitLabel || 'Continue'}</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </>
   );
 }

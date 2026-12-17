@@ -3,7 +3,9 @@ import mongoose from 'mongoose';
 const { Schema } = mongoose;
 const options = { timestamps: true, minimize: false };
 const profileRef = { type: Schema.Types.ObjectId, ref: 'Profile', required: true, index: true };
+const userOwner = { type: Schema.Types.ObjectId, ref: 'User', index: true };
 const dateField = { type: Date };
+
 function validMoney(value, mustBePositive = false) {
   if (!value) return !mustBePositive;
   const text = value.toString();
@@ -12,6 +14,7 @@ function validMoney(value, mustBePositive = false) {
   const minorUnits = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, '0'));
   return mustBePositive ? minorUnits > 0n : minorUnits >= 0n;
 }
+
 const moneyField = {
   type: Schema.Types.Decimal128,
   default: '0.00',
@@ -20,6 +23,7 @@ const moneyField = {
     message: 'Amounts must use no more than two decimal places.',
   },
 };
+
 const recurrence = {
   type: { type: String, enum: ['Never', 'Daily', 'Weekly', 'Monthly', 'Quarterly', 'Half-yearly', 'Yearly', 'Custom'], default: 'Never' },
   interval: { type: Number, min: 1, default: 1 },
@@ -31,16 +35,30 @@ function register(name, schema, collection) {
 }
 
 const profileSchema = new Schema({
+  userId: userOwner,
   name: { type: String, required: true, trim: true, maxlength: 120 },
   email: { type: String, trim: true, lowercase: true, maxlength: 254 },
   mobile: { type: String, trim: true, maxlength: 40 },
-  photoData: { type: String, default: '', maxlength: 1500000 },
+  photoData: { type: String, default: '', maxlength: 7000000 },
   timezone: { type: String, default: 'Asia/Kolkata' },
   selectedProfile: { type: String, enum: ['Student', 'Homemaker', 'Working Professional', 'All-in-One'], default: 'All-in-One' },
   isDefault: { type: Boolean, default: false, index: true },
 }, options);
 
+const userSchema = new Schema({
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  fullName: { type: String, trim: true, maxlength: 120 },
+  email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
+  mobileNumber: { type: String, trim: true, maxlength: 40, default: '' },
+  profilePhoto: { type: String, default: '', maxlength: 7000000 },
+  timezone: { type: String, default: 'Asia/Kolkata', maxlength: 100 },
+  passwordHash: { type: String, required: true },
+  sessionVersion: { type: Number, default: 0 },
+}, options);
+userSchema.index({ email: 1 }, { unique: true });
+
 const categorySchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   name: { type: String, required: true, trim: true, maxlength: 100 },
   color: { type: String, default: '#3157d5' },
@@ -49,6 +67,7 @@ const categorySchema = new Schema({
 categorySchema.index({ profile: 1, name: 1 }, { unique: true });
 
 const responsibilitySchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   category: { type: Schema.Types.ObjectId, ref: 'Category' },
   title: { type: String, required: true, trim: true, maxlength: 200 },
@@ -60,7 +79,7 @@ const responsibilitySchema = new Schema({
   dueTime: { type: String, default: '' },
   originalDueDate: dateField,
   priority: { type: String, enum: ['Low', 'Medium', 'High'], default: 'Medium' },
-  status: { type: String, enum: ['Pending', 'In Progress', 'Completed', 'Cancelled'], default: 'Pending', index: true },
+  status: { type: String, enum: ['Pending', 'In Progress', 'Completed', 'On Hold', 'Cancelled'], default: 'Pending', index: true },
   recurrence,
   reminder: { type: String, default: 'At due time' },
   reminderAt: Date,
@@ -72,6 +91,7 @@ responsibilitySchema.index({ profile: 1, dueDate: 1 });
 responsibilitySchema.index({ recurrenceGroupId: 1, occurrenceKey: 1 }, { unique: true, sparse: true });
 
 const billSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   category: { type: Schema.Types.ObjectId, ref: 'Category' },
   categoryName: { type: String, required: true, trim: true, maxlength: 100 },
@@ -92,6 +112,7 @@ const billSchema = new Schema({
 billSchema.index({ recurrenceGroupId: 1, occurrenceKey: 1 }, { unique: true, sparse: true });
 
 const companySchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   name: { type: String, required: true, trim: true, maxlength: 160 },
   legalName: { type: String, trim: true, maxlength: 200 },
@@ -100,6 +121,7 @@ const companySchema = new Schema({
 companySchema.index({ profile: 1, name: 1 }, { unique: true });
 
 const businessSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   company: { type: Schema.Types.ObjectId, ref: 'Company', required: true },
   name: { type: String, required: true, trim: true, maxlength: 160 },
@@ -108,6 +130,7 @@ const businessSchema = new Schema({
 businessSchema.index({ profile: 1, company: 1, name: 1 }, { unique: true });
 
 const bankAccountSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   company: { type: Schema.Types.ObjectId, ref: 'Company' },
   business: { type: Schema.Types.ObjectId, ref: 'Business' },
@@ -120,6 +143,7 @@ const bankAccountSchema = new Schema({
 }, options);
 
 const transactionSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   direction: { type: String, enum: ['Inbound', 'Outbound'], required: true, index: true },
   companyId: { type: Schema.Types.ObjectId, ref: 'Company' },
@@ -151,6 +175,7 @@ const transactionSchema = new Schema({
 transactionSchema.index({ recurrenceGroupId: 1, occurrenceKey: 1 }, { unique: true, sparse: true });
 
 const importantDateSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   title: { type: String, required: true, trim: true, maxlength: 200 },
   date: { type: Date, required: true, index: true },
@@ -161,6 +186,7 @@ const importantDateSchema = new Schema({
 }, options);
 
 const listSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   title: { type: String, required: true, trim: true, maxlength: 200 },
   context: { type: String, default: 'Personal' },
@@ -172,6 +198,7 @@ const listSchema = new Schema({
 }, options);
 
 const reminderSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   title: { type: String, required: true, trim: true },
   message: { type: String, default: '' },
@@ -183,6 +210,7 @@ const reminderSchema = new Schema({
 }, options);
 
 const notificationSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   title: { type: String, required: true, trim: true },
   message: { type: String, default: '' },
@@ -194,6 +222,7 @@ const notificationSchema = new Schema({
 }, options);
 
 const activityHistorySchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   entityType: { type: String, required: true, index: true },
   entityId: { type: Schema.Types.ObjectId, required: true, index: true },
@@ -204,6 +233,7 @@ const activityHistorySchema = new Schema({
 }, options);
 
 const weeklyReviewSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   weekStarting: { type: Date, required: true },
   completed: { type: String, default: '', maxlength: 5000 },
@@ -214,17 +244,20 @@ const weeklyReviewSchema = new Schema({
 weeklyReviewSchema.index({ profile: 1, weekStarting: 1 }, { unique: true });
 
 const familyGroupSchema = new Schema({
+  userId: userOwner,
   profile: profileRef,
   name: { type: String, required: true, trim: true, maxlength: 160 },
   members: [{
     name: { type: String, required: true, trim: true },
     email: { type: String, trim: true, lowercase: true },
+    userId: { type: Schema.Types.ObjectId, ref: 'User' },
     permission: { type: String, enum: ['View', 'Edit'], default: 'View' },
   }],
   sharedResponsibilityIds: [{ type: Schema.Types.ObjectId, ref: 'Responsibility' }],
 }, options);
 
 const settingsSchema = new Schema({
+  userId: { ...userOwner, unique: true, sparse: true },
   profile: { type: Schema.Types.ObjectId, ref: 'Profile', required: true, unique: true },
   language: { type: String, default: 'English' },
   weekStartsOn: { type: String, enum: ['Sunday', 'Monday'], default: 'Sunday' },
@@ -240,7 +273,17 @@ const settingsSchema = new Schema({
   soundEnabled: { type: Boolean, default: false },
 }, options);
 
+const supportRequestSchema = new Schema({
+  userId: userOwner,
+  name: { type: String, required: true, trim: true, maxlength: 120 },
+  email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
+  subject: { type: String, required: true, trim: true, maxlength: 200 },
+  message: { type: String, required: true, trim: true, maxlength: 5000 },
+  status: { type: String, enum: ['New', 'In Progress', 'Resolved'], default: 'New' },
+}, options);
+
 export const models = {
+  users: register('User', userSchema, 'users'),
   profiles: register('Profile', profileSchema, 'profiles'),
   responsibilities: register('Responsibility', responsibilitySchema, 'responsibilities'),
   categories: register('Category', categorySchema, 'categories'),
@@ -257,6 +300,7 @@ export const models = {
   weekly_reviews: register('WeeklyReview', weeklyReviewSchema, 'weekly_reviews'),
   family_groups: register('FamilyGroup', familyGroupSchema, 'family_groups'),
   settings: register('Settings', settingsSchema, 'settings'),
+  support_requests: register('SupportRequest', supportRequestSchema, 'support_requests'),
 };
 
 export const entityTypes = {

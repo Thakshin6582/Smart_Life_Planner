@@ -1,0 +1,117 @@
+:root {
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-light: #60A5FA;
+  --heading-color: #1E3A8A;
+  --text-color: #1E293B;
+  --secondary-text: #64748B;
+  --sidebar-background: #0F172A;
+  --page-background: #EFF6FF;
+  --glass-background: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(255, 255, 255, 0.5);
+
+  --glass-ink: var(--text-color);
+  --glass-muted: var(--secondary-text);
+  --glass-bg: var(--page-background);
+  --glass-accent: var(--primary);
+  --glass-accent-dark: var(--primary-hover);
+  --glass-accent-soft: #DBEAFE;
+  --glass-line: rgba(148, 163, 184, 0.25);
+  --glass-surface: rgba(255, 255, 255, 0.72);
+  --glass-surface-strong: var(--glass-background);
+  --glass-shadow: 0 18px 48px rgba(30, 58, 138, 0.12);
+  --glass-radius: 18px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: linear-gradient(135deg, #F8FAFC 0%, #EFF6FF 50%, #E0E7FF 100%);
+  color: var(--text-color);
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.planner-app-root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+}
+
+.planner-app-content,
+.planner-app-root .app,
+.profile-route-card {
+  position: relative;
+  z-index: 1;
+}
+
+.info-page .info-card,
+.profile-route .profile-route-card,
+.card,
+.feature,
+.flow-step,
+.notice,
+.profile-dropdown,
+.planner-dialog {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: var(--glass-shadow);
+}
+
+.info-page {
+  background: linear-gradient(135deg, #DBEAFE 0%, #EFF6FF 50%, #E0E7FF 100%);
+  color: var(--glass-ink);
+}
+
+.info-form input,
+.info-form textarea,
+.field input,
+.field select,
+.field textarea,
+.search {
+  border-color: var(--glass-line);
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--glass-ink);
+}
+
+.info-form input:focus,
+.info-form textarea:focus,
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.search:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

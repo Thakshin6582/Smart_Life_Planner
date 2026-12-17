@@ -22,6 +22,7 @@ export async function scheduleReminder(profile, type, record, title, date, prefe
   if (!offsets.length || /due date|at due time|on due date/i.test(text)) offsets.push(new Date(date));
   const uniqueTimes = [...new Set(offsets.map((item) => item.getTime()))];
   await Promise.all(uniqueTimes.map((scheduledTime) => models.reminders.create({
+    userId: record.userId,
     profile,
     title,
     message: `${title} is due ${new Date(date).toLocaleDateString()}.`,
@@ -31,15 +32,16 @@ export async function scheduleReminder(profile, type, record, title, date, prefe
   })));
 }
 
-export async function writeActivity(profile, entityType, entityId, action, description, changes = {}) {
-  await models.activity_history.create({ profile, entityType, entityId, action, description, changes });
+export async function writeActivity(profile, userId, entityType, entityId, action, description, changes = {}) {
+  await models.activity_history.create({ profile, userId, entityType, entityId, action, description, changes });
 }
 
 export async function deliverDueReminders() {
   const now = new Date();
-  const due = await models.reminders.find({ status: 'Scheduled', scheduledFor: { $lte: now } }).limit(200);
+  const due = await models.reminders.find({ userId: { $exists: true }, status: 'Scheduled', scheduledFor: { $lte: now } }).limit(200);
   for (const reminder of due) {
     await models.notifications.create({
+      userId: reminder.userId,
       profile: reminder.profile,
       title: reminder.title,
       message: reminder.message,
@@ -90,7 +92,7 @@ export async function createNextOccurrence(type, record) {
   const groupId = record.recurrenceGroupId || String(record._id);
   const occurrenceKey = nextDate.toISOString().slice(0, 10);
   const Model = models[type];
-  const existing = await Model.findOne({ recurrenceGroupId: groupId, occurrenceKey });
+  const existing = await Model.findOne({ userId: record.userId, recurrenceGroupId: groupId, occurrenceKey });
   if (existing) return;
 
   const data = record.toObject();
@@ -121,6 +123,6 @@ export async function createNextOccurrence(type, record) {
 export async function generateRecurringImportantDates() {
   const today = new Date();
   today.setHours(23, 59, 59, 999);
-  const records = await models.important_dates.find({ repeat: 'Yearly', date: { $lte: today } }).limit(200);
+  const records = await models.important_dates.find({ userId: { $exists: true }, repeat: 'Yearly', date: { $lte: today } }).limit(200);
   for (const record of records) await createNextOccurrence('important_dates', record);
 }
